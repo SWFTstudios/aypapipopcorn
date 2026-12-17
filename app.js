@@ -67,9 +67,40 @@ function restore(){
   cart=flavors.map((_,i)=>Number.isSafeInteger(values?.[i])&&values[i]>0?Math.min(999,values[i]):0)
  }catch{}
 }
+const benefits=document.querySelector('.benefits')
+const bites=[
+ [
+  ['Movie night','in a bite.','Melted butter settles into the folds of each puff. A pinch of sea salt brings out that classic theater flavor.'],
+  ['Light puff.','Big crunch.','Crisp edges give way to an airy center. Listen for the snap on that first bite.'],
+  ['Sweet meets','salty.','Mix in Caramel Churro for a hit of cinnamon sugar between buttery bites.']
+ ],
+ [
+  ['Churro','by the bite.','Cinnamon sugar clings to a caramel shell for that warm, sweet churro flavor.'],
+  ['Crackle','then puff.','Bite through the crisp caramel coating to get to the light, fluffy popcorn inside.'],
+  ['Sweet meets','heat.','Toss in a handful of Chile Limón. The lime cuts through the caramel and leaves a smoky kick.']
+ ],
+ [
+  ['Lime first.','Then heat.','A splash of tangy lime hits first. Smoky chile builds slowly with each handful.'],
+  ['Light puff.','Bold bite.','The crinkly edges catch the chile seasoning, so even the little pieces pack a punch.'],
+  ['Cool the','kick.','Mix in Butter & Salt for a mellow, buttery bite between bursts of chile and lime.']
+ ]
+]
+let storyFlavor=-1
 function display(){
  byId('flavor').textContent=flavors[chosen][0]
  frame.dataset.variant=chosen
+ if(storyFlavor!==chosen){
+  storyFlavor=chosen
+  benefits.style.setProperty('--accent',flavors[chosen][3])
+  Array.from(benefits.children).forEach((panel,i)=>{
+   const [first,second,copy]=bites[chosen][i]
+   panel.querySelector('strong').textContent=[flavors[chosen][0],'The crunch','Mix it up'][i]
+   const accent=document.createElement('span')
+   accent.textContent=second
+   panel.querySelector('h2').replaceChildren(first,' ',accent)
+   panel.querySelector('p').textContent=copy
+  })
+ }
  qty.value=String(amount)
  qty.previousElementSibling.disabled=amount===1
  qty.nextElementSibling.disabled=amount===99

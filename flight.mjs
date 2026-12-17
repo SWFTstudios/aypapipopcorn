@@ -66,11 +66,43 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
  pack.add(floor)
  const play=createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,maps,frame,motion,pack})
  const title=$('.billboard'),hint=$('.invite'),skip=$('.skip'),exit=$('.outro'),header=$('.frame header')
- const track=$('.track')
+ const track=$('.track'),story=$('.benefits'),panels=Array.from(story.children)
+ const home=story.parentNode,afterStory=story.nextSibling
+ function layoutStory(){
+  stage.classList.toggle('still',motion.matches)
+  if(motion.matches)home.insertBefore(story,afterStory)
+  else frame.insertBefore(story,skip)
+ }
+ // Spend the extra scroll distance inside the bag, keeping the approach
+ // and exit at their original speeds. All cues reverse on upward scroll.
+ function cameraTime(progress){
+  const extra=1.35,from=.45,to=.88
+  const distance=progress*(4.1+extra)
+  const portion=T.MathUtils.clamp((distance-4.1*from)/(4.1*(to-from)+extra),0,1)
+  return (distance-extra*portion)/4.1
+ }
+ function showBenefits(t){
+  const focus=s(t,.435,.49)*(1-s(t,.846,.892))
+  canvas.style.filter=focus?'blur('+(Math.min(12,frame.clientWidth*.017)*focus).toFixed(2)+'px)':'none'
+  canvas.style.transform=focus?'scale('+(1+focus*.065)+')':'none'
+  story.style.setProperty('--shade',focus)
+  panels.forEach((panel,i)=>{
+   const start=.457+i*.14
+   // Neighbors travel together, so stopping between beats never leaves an empty screen.
+   const enter=i?s(t,start-.032,start+.032):s(t,start,start+.03)
+   const leave=i===2?s(t,start+.109,start+.14):s(t,start+.108,start+.172)
+   const lift=1-enter-leave
+   const edge=(i===0&&lift>0)||(i===2&&lift<0)
+   panel.style.setProperty('--show',edge?enter-leave:1-s(Math.abs(lift),.36,.95))
+   panel.style.setProperty('--lift',(lift*(edge?14:65))+'svh')
+   panel.style.setProperty('--zoom',1-Math.abs(lift)*.24)
+  })
+ }
  let last=-1,raf=0
  function draw(){
   raf=0
-  const t=motion.matches?0:T.MathUtils.clamp(-stage.getBoundingClientRect().top/(stage.offsetHeight-frame.offsetHeight),0,1)
+  const progress=motion.matches?0:T.MathUtils.clamp(-stage.getBoundingClientRect().top/(stage.offsetHeight-frame.offsetHeight),0,1)
+  const t=cameraTime(progress)
   if(last===t)return
   last=t
   const aspect=camera.aspect
@@ -125,7 +157,8 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   exit.style.opacity=s(t,.884,.98)
   exit.inert=t<.94
   exit.style.transform='scale('+(.63+.37*finish)+')'
-  track.style.transform='scaleX('+t+')'
+  track.style.transform='scaleX('+progress+')'
+  showBenefits(t)
   play(t)
   renderer.render(world,camera)
  }
@@ -143,9 +176,9 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
  }
  addEventListener('flavorchange',switchPack)
  document.documentElement.classList.add('flying')
- stage.classList.toggle('still',motion.matches)
+ layoutStory()
  resize();switchPack()
  addEventListener('scroll',()=>{if(!raf&&!motion.matches)raf=requestAnimationFrame(draw)},{passive:true})
  new ResizeObserver(resize).observe(frame)
- motion.addEventListener('change',()=>{stage.classList.toggle('still',motion.matches);resize()})
+ motion.addEventListener('change',()=>{layoutStory();resize()})
 }

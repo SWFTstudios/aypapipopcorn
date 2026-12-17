@@ -63,7 +63,7 @@ header button{font-size:.9rem;padding:11px 14px}
 .hint{font-size:.875rem;margin-top:14px}
 @media(max-width:760px){.hero aside{width:100%;max-width:480px;margin-top:18px}.studio{aspect-ratio:1}.choices button{padding:10px 14px}.zoom button{width:36px;height:36px}}
 .journey{display:none}
-.flying .journey{display:block;height:510vh;height:510svh;background:#ba1512;color:var(--cream)}
+.flying .journey{display:block;height:645vh;height:645svh;background:#ba1512;color:var(--cream)}
 .frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 48% 50%,#fa4921,#d71f14 58%,#9e0c13)}
 .frame header{position:relative;z-index:4;border:0;width:91%;padding:clamp(14px,3vh,36px) 0;font-size:1rem}
 .frame .logo{color:inherit;width:clamp(92px,10vw,150px)}
@@ -192,3 +192,23 @@ html:not(.flying) .purchase{position:static;color:var(--cream)}
 }
 #closeCart{position:sticky;float:right;top:0;background:var(--cream)}
 @media(max-height:670px) and (min-height:511px){.playtools{top:93.5%}}
+
+/* In normal flow without WebGL or with reduced motion. */
+.benefits{background:#501814;color:var(--cream);text-align:center;padding:5rem 0;display:grid;gap:5rem}
+.benefit{display:grid;justify-items:center;align-content:center;gap:clamp(22px,4.3svh,48px);padding:0 5vw}
+.benefit strong{display:flex;align-items:center;gap:.9em;line-height:1.15;font-size:clamp(.85rem,min(1.7vw,2.65svh),1.45rem);letter-spacing:.15em;font-weight:900}
+.benefit strong:before,.benefit strong:after{content:"";width:1.45em;height:1.45em;background:var(--accent);clip-path:polygon(0 42%,100% 46%,100% 54%,0 58%,0 42%,22% 0,100% 32%,94% 38%,13% 13%,22% 0,0 42%,0 58%,22% 100%,13% 87%,94% 62%,100% 68%,22% 100%,0 58%)}
+.benefit strong:after{transform:scaleX(-1)}
+.benefit h2{font-size:clamp(1.75rem,min(11vw,13svh),9.5rem);line-height:.94;letter-spacing:-.06em;transform:rotate(-3deg) skew(-4deg);text-shadow:0 .052em 0 #45110e;paint-order:stroke fill;-webkit-text-stroke:.02em currentColor}
+.benefit h2 span{display:block;color:var(--accent)}
+.benefit p{max-width:31em;margin:0;font-size:clamp(1.05rem,min(2.2vw,3.1svh),1.65rem);line-height:1.4;text-wrap:balance}
+.frame .benefits{position:absolute;inset:0;pointer-events:none;display:block;padding:0;background:none;opacity:var(--shade,0)}
+.frame .benefits:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(51,12,8,.85) 0%,rgba(56,13,7,.74) 42%,rgba(70,15,8,.32) 100%)}
+.frame .benefit{position:absolute;inset:0;opacity:var(--show,0);transform:translateY(var(--lift,0)) scale(var(--zoom,1))}
+.frame .benefit p{text-shadow:0 1px 5px #310d09}
+@media(max-height:490px){
+ .benefit{gap:15px}
+ .benefit h2{font-size:min(10vw,12svh)}
+ .benefit p{font-size:1rem}
+ .frame .benefit{bottom:7%}
+}
