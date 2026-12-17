@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ay Papi! Popcorn</title>
-<meta name="description" content="Explore Ay Papi Popcorn flavor concepts and find your sweet, salty or spicy match.">
+<meta name="description" content="Artisan popcorn made with real ingredients. Shop Ay Papi! flavors, mix smoky chile with cinnamon caramel, and dream up the next bag.">
 <link rel="icon" href="papi.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="three.module.js">
@@ -13,7 +13,7 @@
 <script defer src="app.js"></script>
 <script type="module" src="viewer.mjs"></script>
 </head>
-<body>
+<body id="top">
 <main>
 <h1 class="sr" aria-label="Ay Papi! Popcorn"></h1>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -29,27 +29,37 @@
 <div class="journey">
 <div class="frame">
 <header><a class="logo" href="#" aria-label="Ay Papi home"></a>
-<nav><a href="#secret">Secret flavor</a><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
-<button id="cartOpen" aria-controls="basket" aria-expanded="false">Cart (<span id="count">0</span>)</button></header>
+<nav><a href="#flavors">Flavors</a><a href="#mix">Mix Bar</a><a href="#secret">Secret flavor</a><a href="#about">Our story</a></nav>
+<button id="openMenu" aria-controls="mobileLinks" aria-expanded="false">Menu</button>
+<div id="mobileLinks" hidden></div>
+<button id="cartOpen" aria-controls="basket" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7H20L21 22H3Z M8 10V6A4 4 0 0 1 16 6V10"/></svg> Cart (<span id="count">0</span>)</button></header>
 
 <div class="doodles" aria-hidden="true">
 <div class="set" data-f="0"><svg class="d d1"><use href="#d-butter"/></svg><svg class="d d2"><use href="#d-salt"/></svg><svg class="d d3"><use href="#d-kernel"/></svg><svg class="d d4"><use href="#d-spark"/></svg></div>
 <div class="set" data-f="1"><svg class="d d1"><use href="#d-churro"/></svg><svg class="d d2"><use href="#d-swirl"/></svg><svg class="d d3"><use href="#d-kernel"/></svg><svg class="d d4"><use href="#d-spark"/></svg></div>
 <div class="set" data-f="2"><svg class="d d1"><use href="#d-lime"/></svg><svg class="d d2"><use href="#d-chile"/></svg><svg class="d d3"><use href="#d-kernel"/></svg><svg class="d d4"><use href="#d-spark"/></svg></div>
 </div>
-<div class="billboard" aria-hidden="true"></div>
+<div class="billboard" aria-hidden="true">
+ <div class="shadow"></div>
+ <svg class="burst" viewBox="0 0 98 84" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M12 25L46 49M57 7L65 35M7 69L33 68"/></svg>
+ <svg class="twinkle" viewBox="0 0 90 90" fill="currentColor"><path d="M34 10Q36 46 64 49Q36 51 34 88Q32 51 3 49Q32 46 34 10M72 1Q73 19 88 21Q73 23 72 42Q70 23 56 21Q70 19 72 1"/></svg>
+</div>
+<img id="staticBag" src="media/f1-bag.webp" alt="">
 <canvas id="flight" aria-hidden="true"></canvas>
 <button id="play" aria-label="Toss popcorn. Drag down to tip the bag or swipe sideways to change flavor." hidden></button>
 <div class="playtools" hidden><button id="refill" hidden>Refill bag</button><span id="gesture">Tap to toss · Drag down to pour</span></div>
 <div class="shop" role="region" aria-label="Choose a popcorn flavor">
-<button id="prev" aria-label="Previous flavor">‹</button>
-<div class="purchase"><div id="flavor" aria-live="polite"></div>
-<div class="order"><div class="step"><button aria-label="Decrease bags">−</button><output>1</output><button aria-label="Increase bags">+</button></div><button id="add">Add to cart</button></div></div>
-<button id="next" aria-label="Next flavor">›</button>
+<button id="prev" aria-label="Previous flavor">←</button>
+<div class="purchase"><div class="tasting" aria-live="polite">
+ <div class="kicker">Artisan popcorn <i>✦</i> Real ingredients</div>
+ <div id="flavor"></div>
+ <p id="notes"></p></div>
+<div class="order"><div class="step"><button aria-label="Decrease bags">−</button><output>1</output><button aria-label="Increase bags">+</button></div><button id="add">Add to cart</button></div><div class="swatches" role="group" aria-label="Choose a bag"></div></div>
+<button id="next" aria-label="Next flavor">→</button>
 </div>
 <div class="invite"><span class="mouse"></span>Scroll to dive in</div>
 <a href="#flavors" class="skip">Skip to flavors</a>
-<div class="outro" inert><h2>Pick your crunch.</h2><a class="btn" href="#flavors">Explore flavors</a></div>
+<div class="outro" inert><h2>What’s in your bowl?</h2><a class="btn" href="#flavors">Explore flavors</a></div>
 <div class="track"></div>
 </div>
 </div>
@@ -61,9 +71,20 @@
 <section id="flavors">
 <div class="margin-art" aria-hidden="true"><svg class="m m1"><use href="#d-kernel"/></svg><svg class="m m2"><use href="#d-lime"/></svg><svg class="m m3"><use href="#d-churro"/></svg><svg class="m m4"><use href="#d-butter"/></svg></div>
 <svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15 Q10 -9 20 15T40 15T60 15T80 15T100 15T120 15T140 15T160 15T180 15T200 15V30H0Z"/></svg>
-<h2>Meet the flavors</h2>
-<p>Three flavor ideas we’re playing with. Which one’s yours?</p>
+<p class="kicker">Ay Papi! <i>✦</i> The collection</p>
+<h2>Pick your <em>crunch.</em></h2>
+<p class="intro">Start with one bag, or <a href="#mix">mix two together</a>.</p>
 <div id="lineup"></div>
+</section>
+<section id="mix" aria-labelledby="mixTitle">
+ <div class="mix-visual" aria-hidden="true"><img alt="" width="900" height="1100"><img alt="" width="900" height="1100"><span>+</span></div>
+ <div class="mix-copy">
+  <p class="kicker">The Mix Bar <i>✦</i> Two bags, one bowl</p>
+  <h2 id="mixTitle">Better <em>together.</em></h2>
+  <div class="recipes" role="group" aria-label="Choose a popcorn pairing"></div>
+  <div class="recipe" aria-live="polite"><h3></h3><p></p></div>
+  <button id="buyPair">Add both bags to cart</button>
+ </div>
 </section>
 <section class="secret" id="secret" aria-labelledby="secretTitle">
 <div class="secret-art" aria-hidden="true"><svg class="m s1"><use href="#d-kernel"/></svg><svg class="m s2"><use href="#d-spark"/></svg><svg class="m s3"><use href="#d-lime"/></svg><svg class="m s4"><use href="#d-churro"/></svg><svg class="m s5"><use href="#d-spark"/></svg></div>
@@ -75,16 +96,15 @@
 <p class="hint">Drag to spin the mystery bag</p>
 </aside>
 <div class="secret-copy">
-<p class="eyebrow">Secret flavor · Not on the menu</p>
-<h2 id="secretTitle">Help us cook up the next flavor</h2>
-<p class="lede">There’s a bag nobody’s tasted yet, and you decide what’s inside. Invent the combo, post it, and if it wins it joins our next line-up.</p>
-<ol class="steps"><li><b>Invent it</b><span>Sweet, salty, spicy. Mix anything.</span></li><li><b>Post it</b><span>Tag us and use <em class="tag">#AyPapiSecret</em>.</span></li><li><b>Win it</b><span>The winner gets featured in our next line-up.</span></li></ol>
+<p class="eyebrow">Secret flavor <i>✦</i> Your recipe</p>
+<h2 id="secretTitle">What if we <em>popped it?</em></h2>
+<p class="lede">A little heat on something sweet? Put your twist on the mystery bag and share it with <em class="tag">#AyPapiSecret</em>. The winning mix joins our next lineup.</p>
 <form class="suggest" aria-labelledby="boxTitle">
-<h3 id="boxTitle">The suggestion box</h3>
+<div class="form-top"><h3 id="boxTitle">Your flavor</h3><button type="button" id="shuffle">✦ Surprise me</button></div>
 <label>Flavor name<input name="name" required maxlength="40" placeholder="Hot Honey Pretzel Crunch"></label>
-<label>What’s in it?<textarea name="combo" required maxlength="200" rows="3" placeholder="Honey butter, chile flake, a little sea salt"></textarea></label>
-<label>Your handle<input name="handle" maxlength="30" placeholder="@yourhandle"></label>
-<button type="submit">Get my post caption</button>
+<label>What’s in it?<textarea name="combo" required maxlength="200" rows="2" placeholder="Honey butter, crushed pretzels, a pinch of chile"></textarea></label>
+<label>Your handle (optional)<input name="handle" maxlength="30" placeholder="@yourhandle"></label>
+<button type="submit">Make my caption →</button>
 <div class="caption" hidden aria-live="polite"><p class="cap-text"></p><button type="button" class="copy">Copy caption</button><p class="cap-note"></p></div>
 </form>
 <div class="follow"><p>Follow along for the reveal</p><ul class="socials"></ul></div>
@@ -100,8 +120,8 @@
 <img src="media/lifestyle.webp" srcset="media/lifestyle-1200.webp 1200w, media/lifestyle.webp 2400w" sizes="max(100vw, 178svh)" width="2400" height="1350" alt="A family on the living room floor watching a movie on the TV" loading="lazy" decoding="async" onerror="this.remove()">
 <div class="tv" data-quad="0,0 1,.11 .994,.898 .016,1"><div class="screen"><div class="about">
 <section class="pane" data-ch="1" aria-label="Channel 1, About">
-<h2 id="aboutTitle">About Ay Papi!</h2>
-<p>Our favorite part of movie night? Passing the bowl around, then fishing out the pieces with the most seasoning. That’s the idea behind Ay Papi! Popcorn. We’re dreaming up flavors that make every handful worth digging for.</p>
+<h2 id="aboutTitle">The last handful.</h2>
+<p>We always dig for the pieces with the most seasoning. That’s where Ay Papi! started. We mix real ingredients in unexpected ways so the first handful tastes as good as the last.</p>
 <button class="quiz" inert>Find my flavor</button>
 </section>
 <section class="pane" data-ch="2" aria-label="Channel 2, Now playing" hidden>
@@ -117,13 +137,13 @@
 </nav>
 </div></div></div>
 </div>
-<div class="movie-copy"><p>Movie night, sorted.</p><button id="enter">Step inside</button></div>
+<div class="movie-copy"><p>Pass the bowl.</p><button id="enter">Our story ↗</button></div>
 <button id="leave" hidden>← Back to the room</button>
 </div>
 </section>
 </main>
-<nav class="rail" aria-label="Page sections"><a href="#top" data-s="top">Shop</a><a href="#flavors" data-s="flavors">Flavors</a><a href="#secret" data-s="secret">Secret</a><a href="#about" data-s="about">About</a></nav>
-<footer><a class="logo" href="#" aria-label="Ay Papi home"></a><a href="#">Back to top</a></footer>
+<nav class="rail" aria-label="Page sections"><a href="#top" data-s="top">Shop</a><a href="#flavors" data-s="flavors">Flavors</a><a href="#mix" data-s="mix">Mix Bar</a><a href="#secret" data-s="secret">Secret</a><a href="#about" data-s="about">About</a></nav>
+<footer><a class="logo" href="#top" aria-label="Ay Papi home"></a><nav><a href="#flavors">Shop popcorn</a><a href="#mix">Mix Bar</a><a href="#secret">Create a flavor</a></nav><a href="#top">Back to top ↑</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
 <div id="added" role="status" aria-live="polite"></div>
 <aside hidden id="basket" aria-labelledby="cartTitle"><button id="closeCart" aria-label="Close cart">×</button><h3 id="cartTitle">Your cart</h3>

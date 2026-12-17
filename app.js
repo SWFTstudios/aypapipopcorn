@@ -23,9 +23,9 @@ function word(str){
 document.querySelector('h1').innerHTML=word('AY PAPI!')+word('POPCORN')
 document.querySelectorAll('.logo').forEach(a=>a.innerHTML=word('AY PAPI!'))
 const flavors=[
- ['Butter & Salt','Salty','Melted butter and a pinch of sea salt. The classic movie night combo.','#ffca35'],
- ['Caramel Churro','Sweet','A caramel shell dusted with cinnamon sugar for an extra crackly bite.','#ffaebd'],
- ['Chile Limón','Spicy','Tangy lime up front with a slow, smoky chile kick.','#b9dd72']
+ ['Butter & Salt','Salty','Melted butter in every fold, finished with a pinch of sea salt.','#ffca35'],
+ ['Caramel Churro','Sweet','A crackly caramel shell rolled in cinnamon sugar. All the best bits of a warm churro.','#ffaebd'],
+ ['Chile Limón','Spicy','Bright lime up front. A slow, smoky chile kick that lingers after the crunch.','#b9dd72']
 ]
 // Product media for each card: real packaging renders, the flat label, and a close-up kernel.
 const media=[['bag','Three-quarter view of the','bag'],['label','Front label of the','bag'],['kernel','Close-up of a','popcorn kernel']]
@@ -65,7 +65,7 @@ function show(title,copy,options){
 }
 function result(i){
  const [name,,desc]=flavors[i]
- show(name,desc,[['Try again',start],['See all flavors',()=>{dialog.close();location.hash='flavors'}]])
+ show(name,desc,[['Add this bag',()=>{dialog.close();choose(i);add(i,1)}],['Try again',start],['See all flavors',()=>{dialog.close();location.hash='flavors'}]])
 }
 function start(){
  show('Pick a snack','What sounds good right now?',[
@@ -76,13 +76,13 @@ function heat(i){
  show('How about heat?', 'Choose your finish.',[['Bring the spice',()=>result(2)],['Keep it mild',()=>result(i===1?1:0)],['Go back',start]])
 }
 document.querySelectorAll('.quiz').forEach(b=>b.onclick=start)
-document.querySelector('.billboard').innerHTML=word('AY PAPI!')
+
 
 const byId=id=>document.getElementById(id)
 const basket=byId('basket'),frame=document.querySelector('.frame')
 const qty=document.querySelector('.step output')
 const storageKey='aypapi.bags.v1'
-let chosen=0,amount=1,cart=[0,0,0]
+let chosen=1,amount=1,cart=[0,0,0]
 function restore(){
  try{
   const values=JSON.parse(localStorage.getItem(storageKey))
@@ -92,27 +92,54 @@ function restore(){
 const benefits=document.querySelector('.benefits')
 const bites=[
  [
-  ['Movie night','in a bite.','Melted butter settles into the folds of each puff. A pinch of sea salt brings out that classic theater flavor.'],
+  ['Real butter.','Sea salt.','Butter settles into the folds of the popcorn. Sea salt brings out the sweet corn underneath.'],
   ['Light puff.','Big crunch.','Crisp edges give way to an airy center. Listen for the snap on that first bite.'],
   ['Sweet meets','salty.','Mix in Caramel Churro for a hit of cinnamon sugar between buttery bites.']
  ],
  [
-  ['Churro','by the bite.','Cinnamon sugar clings to a caramel shell for that warm, sweet churro flavor.'],
+  ['Cinnamon','meets caramel.','The caramel sets into a thin shell that catches every grain of cinnamon sugar.'],
   ['Crackle','then puff.','Bite through the crisp caramel coating to get to the light, fluffy popcorn inside.'],
   ['Sweet meets','heat.','Toss in a handful of Chile Limón. The lime cuts through the caramel and leaves a smoky kick.']
  ],
  [
-  ['Lime first.','Then heat.','A splash of tangy lime hits first. Smoky chile builds slowly with each handful.'],
+  ['Lime first.','Then heat.','Lime cuts through the smoky chile. Give it a second and the heat catches up.'],
   ['Light puff.','Bold bite.','The crinkly edges catch the chile seasoning, so even the little pieces pack a punch.'],
   ['Cool the','kick.','Mix in Butter & Salt for a mellow, buttery bite between bursts of chile and lime.']
  ]
 ]
+const selectors=flavors.map(([name,,desc,color],i)=>{
+ const b=document.createElement('button')
+ b.style.setProperty('--color',color)
+ b.setAttribute('aria-label','Show '+name)
+ b.title=name
+ b.onclick=()=>choose(i)
+ document.querySelector('.swatches').append(b)
+ return b
+})
+const menu=byId('mobileLinks'),toggle=byId('openMenu')
+menu.innerHTML=frame.querySelector('nav').innerHTML
+function menuOpen(open){
+ menu.hidden=!open
+ toggle.textContent=open?'Close':'Menu'
+ toggle.setAttribute('aria-expanded',String(open))
+}
+toggle.onclick=()=>menuOpen(menu.hidden)
+document.addEventListener('click',e=>{if(!menu.hidden&&e.target!==toggle)menuOpen(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){menuOpen(false);toggle.focus()}})
 let storyFlavor=-1
 function display(){
- byId('flavor').textContent=flavors[chosen][0]
+
  frame.dataset.variant=chosen
  if(storyFlavor!==chosen){
   storyFlavor=chosen
+  const [first,second]=[['Butter','& Salt'],['Caramel','Churro'],['Chile','Limón']][chosen]
+  const end=document.createElement('em')
+  end.textContent=second
+  byId('flavor').replaceChildren(first,' ',end)
+  byId('notes').textContent=flavors[chosen][2]
+  byId('staticBag').src='media/f'+chosen+'-bag.webp'
+  selectors.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)))
+  frame.style.setProperty('--accent',flavors[chosen][3])
   benefits.style.setProperty('--accent',flavors[chosen][3])
   Array.from(benefits.children).forEach((panel,i)=>{
    const [first,second,copy]=bites[chosen][i]
@@ -185,8 +212,11 @@ let noticeTimer
 function add(i,n){
  cart[i]=Math.min(999,cart[i]+n)
  save()
+ announce('✓  '+n+' × '+flavors[i][0]+' added')
+}
+function announce(message){
  const note=byId('added')
- note.textContent='✓  '+n+' × '+flavors[i][0]+' added'
+ note.textContent=message
  note.classList.add('show')
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>note.classList.remove('show'),2400)
@@ -211,6 +241,38 @@ document.querySelectorAll('#lineup article').forEach((card,i)=>{
  card.append(b)
 })
 addEventListener('storage',()=>{restore();refresh()})
+const recipes=[
+ ['Sweet heat',1,2,'Churro con chile','Two scoops of Caramel Churro to one of Chile Limón. Lime brightens the caramel before the chile kicks in.'],
+ ['Salted caramel',0,1,'Salted churro','Equal scoops of Butter & Salt and Caramel Churro. Sea salt cuts the sweetness of the cinnamon crunch.'],
+ ['Citrus butter',2,0,'Chile lime butter','Two scoops of Chile Limón to one of Butter & Salt. A little butter rounds out the smoky heat.']
+]
+let mixIndex=0
+function mix(i){
+ mixIndex=i
+ const [,a,b,name,copy]=recipes[i]
+ document.querySelectorAll('.recipes button').forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===i)))
+ document.querySelectorAll('.mix-visual img').forEach((img,j)=>{
+  img.src='media/f'+(j?b:a)+'-bag.webp'
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.4,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:330})
+ })
+ byId('mix').style.setProperty('--pair',flavors[a][3])
+ byId('mix').style.setProperty('--other',flavors[b][3])
+ document.querySelector('.recipe h3').textContent=name
+ document.querySelector('.recipe p').textContent=copy
+ byId('buyPair').setAttribute('aria-label','Add both bags to cart, one '+flavors[a][0]+' and one '+flavors[b][0])
+}
+recipes.forEach(([label],i)=>{
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=()=>mix(i)
+ document.querySelector('.recipes').append(b)
+})
+mix(0)
+byId('buyPair').onclick=()=>{
+ const [,a,b]=recipes[mixIndex]
+ if(cart[a]>=999||cart[b]>=999)return announce('Bag limit reached. Check your cart.')
+ cart[a]++;cart[b]++;save()
+ announce('✓  '+flavors[a][0]+' + '+flavors[b][0]+' added')
+}
 // What plays on the living-room TV. Fill these in to light up channels 2 and 3.
 // video: a YouTube id (loads only when played) or an mp4 path like 'media/reel.mp4'; poster is optional.
 // socials: add a url for each account and the tile appears on channel 3.
@@ -228,6 +290,7 @@ const tvChannels={
  function layout(){
   vw=room.clientWidth;vh=room.clientHeight
   W=Math.max(vw,vh*16/9);H=W*9/16;L=(vw-W)/2;T=(vh-H)/2
+  if(vw/vh<1.35)L=Math.min(0,Math.max(vw-W,vw*.5-W*.3))
   Object.assign(world.style,{width:W+'px',height:H+'px',left:L+'px',top:T+'px'})
   paint()
  }
@@ -252,8 +315,8 @@ const tvChannels={
   screen.style.transform=inside?'none':quad()
   if(inside){
    const x=pct('--tv-x')*W,y=pct('--tv-y')*H,w=pct('--tv-w')*W,h=pct('--tv-h')*H
-   const s=Math.min(vw/w,vh/h)*.96
-   const dx=vw/2-L-W/2-s*(x+w/2-W/2),dy=vh/2-T-H/2-s*(y+h/2-H/2)
+   const s=Math.min(vw/w,(vh-104)/h)*.96
+   const dx=vw/2-L-W/2-s*(x+w/2-W/2),dy=vh/2+18-T-H/2-s*(y+h/2-H/2)
    world.style.transform=`translate3d(${dx}px,${dy}px,0) scale(${s})`
   }else world.style.transform=`translate3d(${tx}px,${ty}px,0) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.06)`
  }
@@ -281,10 +344,30 @@ const tvChannels={
  build()
  const live=tvChannels.socials.filter(s=>s.url)
  tv.querySelector('.socials').innerHTML=live.length?live.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener">${s.name}<small>${s.handle||''}</small></a></li>`).join(''):'<li class="soon">Handles coming soon</li>'
+ if(!tvChannels.video.mp4&&!tvChannels.video.youtube){
+  remote.children[1].textContent='2 Pairings'
+  panes[1].setAttribute('aria-label','Channel 2, Movie pairings')
+  panes[1].querySelector('h2').textContent='Movie menu'
+  const player=tv.querySelector('.player')
+  player.className='movie-menu'
+  player.replaceChildren()
+  ;['Thriller','Rom-com','Action'].forEach((genre,i)=>{
+   const b=document.createElement('button')
+   b.textContent=genre+'  ·  '+recipes[i][3]+' ↗'
+   b.onclick=()=>{mix(i);go(false);location.hash='mix'}
+   player.append(b)
+  })
+ }
+ if(!live.length){
+  remote.children[2].textContent='3 Create'
+  panes[2].setAttribute('aria-label','Channel 3, Secret flavor')
+  panes[2].innerHTML='<h2>Plot twist.</h2><p>You get to name the next bag. What would you put in it?</p><button class="quiz">Create a flavor ↗</button>'
+  panes[2].querySelector('button').onclick=()=>{go(false);location.hash='secret'}
+ }
  function go(on){
-  inside=on;room.classList.remove('moving');room.classList.toggle('in',on)
+  inside=on;enter.inert=on;room.classList.remove('moving');room.classList.toggle('in',on)
   leave.hidden=!on;quiz.inert=remote.inert=!on;if(!on)tune(1)
-  if(on)setTimeout(()=>leave.focus({preventScroll:true}),calm.matches?0:1500);else{tx=ty=rx=ry=0;enter.focus({preventScroll:true})}
+  if(on)setTimeout(()=>{if(inside)leave.focus({preventScroll:true})},calm.matches?0:1500);else{tx=ty=rx=ry=0;enter.focus({preventScroll:true})}
   paint()
  }
  enter.onclick=()=>go(true);leave.onclick=()=>go(false)
@@ -297,7 +380,7 @@ restore();refresh();display()
 // Side rail: highlight the section in view.
 {
  const links=[...document.querySelectorAll('.rail a')],targets=new Map()
- const el={top:document.querySelector('.journey')||document.querySelector('#flavors'),flavors:document.querySelector('#flavors'),secret:document.querySelector('#secret'),about:document.querySelector('#about')}
+ const el={top:document.querySelector('.journey')||document.querySelector('#flavors'),flavors:document.querySelector('#flavors'),mix:byId('mix'),secret:document.querySelector('#secret'),about:document.querySelector('#about')}
  const io=new IntersectionObserver(es=>es.forEach(e=>targets.set(e.target,e.intersectionRatio)),{threshold:[0,.25,.5,.75,1]})
  Object.values(el).filter(Boolean).forEach(t=>io.observe(t))
  const mark=()=>{
@@ -315,14 +398,36 @@ const contest={tag:'#AyPapiSecret',handle:'',endpoint:''}
  const form=document.querySelector('.suggest'),box=form.querySelector('.caption'),text=form.querySelector('.cap-text'),note=form.querySelector('.cap-note'),copy=form.querySelector('.copy')
  const live=tvChannels.socials.filter(s=>s.url)
  document.querySelector('.follow .socials').innerHTML=live.length?live.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener">${s.name}<small>${s.handle||''}</small></a></li>`).join(''):'<li class="soon">Handles coming soon</li>'
+ document.querySelector('.follow').hidden=!live.length
+ const ideas=[
+  ['Mango After Dark','Dried mango, lime zest, smoked chile and sea salt'],
+  ['Midnight Churro','Dark chocolate, cinnamon sugar and espresso'],
+  ['Maple Miso Crunch','Maple caramel, white miso and toasted sesame'],
+  ['Guava Heat','Guava, lime, cayenne and a pinch of salt'],
+  ['Hot Honey Pretzel','Honey butter, crushed pretzels and chile flakes']
+ ]
+ let idea=0,labelTimer
+ function changed(){
+  box.hidden=true
+  clearTimeout(labelTimer)
+  labelTimer=setTimeout(()=>dispatchEvent(new Event('recipechange')),140)
+ }
+ form.addEventListener('input',changed)
+ byId('shuffle').onclick=()=>{
+  const [name,mix]=ideas[idea++%ideas.length]
+  form.elements.namedItem('name').value=name
+  form.elements.namedItem('combo').value=mix
+  changed()
+ }
  form.onsubmit=e=>{
   e.preventDefault()
   const f=new FormData(form),name=f.get('name').trim(),combo=f.get('combo').trim(),who=f.get('handle').trim()
+  if(!name||!combo){form.elements.namedItem(name?'combo':'name').focus();return}
   text.textContent=`My Ay Papi secret flavor: ${name}. ${combo}${who?' ('+who+')':''}\n${contest.handle?contest.handle+' ':''}${contest.tag}`
   box.hidden=false
   note.textContent='Paste this into your post on Instagram or TikTok to enter.'
   if(contest.endpoint)fetch(contest.endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,combo,handle:who})}).catch(()=>{})
-  copy.focus({preventScroll:true})
+  copy.focus({preventScroll:true});box.scrollIntoView({block:'nearest'})
  }
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(text.textContent);copy.textContent='Copied!'}catch{copy.textContent='Select the text to copy'}setTimeout(()=>copy.textContent='Copy caption',2200)}
 }

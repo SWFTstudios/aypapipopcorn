@@ -32,7 +32,7 @@ async function init(){
  const image=new Image()
  image.src='papi.svg'
  await image.decode()
- function texture(bag,variant=0){
+ function texture(bag,variant=0,label='SECRET FLAVOR'){
   const el=document.createElement('canvas'),w=el.width=bag?1536:4096,h=el.height=bag?2048:1400
   // Draw smaller artwork on phones, low-memory devices and Data Saver so the hero appears sooner.
   const q=lite?.5:1
@@ -82,7 +82,7 @@ async function init(){
     }else ctx.drawImage(image,-390,-67,780,679)
     ctx.fillStyle='#231813';ctx.fillRect(-564,609,1128,162)
     ctx.fillStyle='#fff6db';ctx.textAlign='center';ctx.font='900 105px Arial'
-    ctx.fillText((variant===3?'SECRET FLAVOR':flavors[variant][0].toUpperCase()),0,725,1050)
+    ctx.fillText((variant===3?label:flavors[variant][0].toUpperCase()),0,725,1050)
    }
    ctx.restore()
   }
@@ -105,6 +105,16 @@ async function init(){
  }
  const pouch=geometry('Pouch'),maps=flavors.map((_,i)=>texture(true,i)),gold=maps[0],mystery=texture(true,3)
  for(const direction of [0,Math.PI])mesh(bag,pouch,{map:mystery,side:T.DoubleSide,roughness:.31,metalness:.14}).rotation.y=direction
+ let previous=mystery
+ function labelBag(){
+  const label=document.querySelector('.suggest input[name="name"]').value.trim().toUpperCase().slice(0,40)
+  const map=label?texture(true,3,label):mystery
+  bag.children.forEach(m=>m.material.map=map)
+  if(previous!==mystery)previous.dispose()
+  previous=map
+  render()
+ }
+ addEventListener('recipechange',labelBag)
  const dust=document.createElement('canvas');dust.width=dust.height=512
  const dc=dust.getContext('2d'),noise=dc.createImageData(512,512)
  let seed=407
@@ -172,7 +182,7 @@ async function init(){
   if(Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]()}
  }
  canvas.ondblclick=()=>zoom(camera.zoom>1?1/camera.zoom:2)
- resize();select(2)
+ resize();select(2);labelBag()
  new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(()=>fly({T,pouch,gold,small,big,corn,rand,maps}))
  document.querySelector('.studio img').hidden=true
  canvas.hidden=false

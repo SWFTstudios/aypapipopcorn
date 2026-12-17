@@ -114,7 +114,11 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   if(last===t)return
   last=t
   const aspect=camera.aspect
-  const start=Math.max(9.12,4.72/aspect)
+  const wide=matchMedia('(min-width:900px) and (min-aspect-ratio:11/10) and (min-height:540px)').matches
+  const start=wide?Math.max(6.64,8.4/aspect):Math.max(10.45,4.76/aspect)
+  const framing=1-s(t,0,.205)
+  const w=frame.clientWidth,h=frame.clientHeight
+  camera.setViewOffset(w,h,-w*(wide?.205:0)*framing,-h*(wide?.04:.014)*framing,w,h)
   const rise=s(t,0,.33),dive=s(t,.27,.515),finish=s(t,.855,.993)
   const angle=lerp(.245,Math.PI/2,rise)
   const opening=1
@@ -127,7 +131,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   camera.updateProjectionMatrix()
   camera.position.set(.029*bend*Math.sin(travel*tau),target+distance*Math.sin(angle)-3.83*travel,distance*Math.cos(angle)+.025*bend*Math.sin(travel*tau*2))
   camera.rotation.set(-angle,0,.17*Math.sin(travel*tau)*bend,'XYZ')
-  pack.rotation.set(0,-.10*(1-rise),-.04*(1-rise))
+  pack.rotation.set(0,-.10*(1-rise),-.04*(1-rise)-.044*framing)
   for(const obj of skins)obj.morphTargetInfluences[0]=opening
   lamp.intensity=.065*bend
   floor.visible=t<.33;floor.scale.set(.93,.78*opening,1)
@@ -155,7 +159,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   shop.inert=t>.05
   skip.style.visibility=t<.08?'hidden':'visible'
   title.style.opacity=1-s(t,.01,.135)
-  title.style.transform='translate(-50%,'+(-rise*110)+'%) rotate(-4deg) skew(-5deg) scale('+(1+rise)+')'
+  title.style.transform='scale('+(1+rise)+')'
   hint.style.opacity=1-s(t,0,.055)
   header.style.opacity=1-s(t,.07,.2)
   header.inert=t>.18

@@ -33,7 +33,7 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
  })
  let pos=chosen,goal=chosen,speed=0,t=0,drag=null,raf=0,last=0,carry=0
  const offset=i=>i-pos-3*Math.round((i-pos)/3)
- const stride=()=>camera.position.z*.384*camera.aspect+1.65
+ const stride=()=>camera.position.z*.384*camera.aspect*(camera.view?.offsetX<0?1.43:1)+1.65
  function paint(){
   const active=t<.048
   hit.hidden=tools.hidden=!active
@@ -167,7 +167,7 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
    }else{b.tip=2.98;b.hold=1.13}
   }else if(!b.hold){
    b.tip=0
-   if(d.bag&&!cancel&&d.axis!=='x')shake(b,d.x>frame.clientWidth/2?1:-1)
+   if(d.bag&&!cancel&&d.axis!=='x')shake(b,d.x>frame.clientWidth/2-(camera.view?.offsetX||0)?1:-1)
   }
   wake(b,3)
  }
