@@ -15,6 +15,11 @@
 <script type="module" src="viewer.mjs"></script>
 </head>
 <body id="top">
+<header class="site-header"><a class="logo" href="#top" aria-label="Ay Papi home"></a>
+<nav aria-label="Main"><a href="#flavors">Flavors</a><a href="#mix">Mix Bar</a><a href="#secret">Secret flavor</a><a href="#about">Our story</a><button class="replay-film" type="button" aria-label="Play intro"><span aria-hidden="true">▶</span> Play intro</button></nav>
+<button id="openMenu" aria-controls="mobileLinks" aria-expanded="false">Menu</button>
+<div id="mobileLinks" hidden></div>
+<button id="cartOpen" aria-controls="basket" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7H20L21 22H3Z M8 10V6A4 4 0 0 1 16 6V10"/></svg> Cart (<span id="count">0</span>)</button></header>
 <main>
 <h1 class="sr" aria-label="Ay Papi! Popcorn"></h1>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -29,11 +34,6 @@
 </defs></svg>
 <div class="journey">
 <div class="frame">
-<header><a class="logo" href="#" aria-label="Ay Papi home"></a>
-<nav><a href="#flavors">Flavors</a><a href="#mix">Mix Bar</a><a href="#secret">Secret flavor</a><a href="#about">Our story</a><button class="replay-film" type="button" aria-label="Play intro"><span aria-hidden="true">▶</span> Play intro</button></nav>
-<button id="openMenu" aria-controls="mobileLinks" aria-expanded="false">Menu</button>
-<div id="mobileLinks" hidden></div>
-<button id="cartOpen" aria-controls="basket" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7H20L21 22H3Z M8 10V6A4 4 0 0 1 16 6V10"/></svg> Cart (<span id="count">0</span>)</button></header>
 
 <div class="doodles" aria-hidden="true">
 <div class="set" data-f="0"><svg class="d d1"><use href="#d-butter"/></svg><svg class="d d2"><use href="#d-salt"/></svg><svg class="d d3"><use href="#d-kernel"/></svg><svg class="d d4"><use href="#d-spark"/></svg></div>

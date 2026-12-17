@@ -117,8 +117,16 @@ const selectors=flavors.map(([name,,desc,color],i)=>{
  return b
 })
 const menu=byId('mobileLinks'),toggle=byId('openMenu')
-menu.innerHTML=frame.querySelector('nav').innerHTML
+const siteHeader=document.querySelector('.site-header')
+menu.innerHTML=siteHeader.querySelector('nav').innerHTML
+function pinHeader(){
+ siteHeader.classList.toggle('scrolled',window.scrollY>24)
+}
+pinHeader()
+addEventListener('scroll',pinHeader,{passive:true})
+addEventListener('pageshow',pinHeader)
 function menuOpen(open){
+ if(open&&!basket.hidden)cartPanel(false)
  menu.hidden=!open
  toggle.textContent=open?'Close':'Menu'
  toggle.setAttribute('aria-expanded',String(open))
@@ -365,6 +373,7 @@ const tvChannels={
   panes[2].querySelector('button').onclick=()=>{go(false);location.hash='secret'}
  }
  function go(on){
+  if(on)room.closest('#about').scrollIntoView({block:'start',behavior:calm.matches?'instant':'smooth'})
   inside=on;enter.inert=on;room.classList.remove('moving');room.classList.toggle('in',on)
   leave.hidden=!on;quiz.inert=remote.inert=!on;if(!on)tune(1)
   if(on)setTimeout(()=>{if(inside)leave.focus({preventScroll:true})},calm.matches?0:1500);else{tx=ty=rx=ry=0;enter.focus({preventScroll:true})}

@@ -65,7 +65,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
  floor.scale.y=.84
  pack.add(floor)
  const play=createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,maps,frame,motion,pack})
- const title=$('.billboard'),hint=$('.invite'),skip=$('.skip'),exit=$('.outro'),header=$('.frame header')
+ const title=$('.billboard'),hint=$('.invite'),skip=$('.skip'),exit=$('.outro')
  const track=$('.track'),story=$('.benefits'),panels=Array.from(story.children)
  const home=story.parentNode,afterStory=story.nextSibling
  function layoutStory(){
@@ -161,8 +161,6 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   title.style.opacity=1-s(t,.01,.135)
   title.style.transform='scale('+(1+rise)+')'
   hint.style.opacity=1-s(t,0,.055)
-  header.style.opacity=1-s(t,.07,.2)
-  header.inert=t>.18
   skip.style.opacity=1-s(t,.79,.91)
   skip.inert=t>.88
   skip.style.textShadow=t>.23?'0 1px 5px #311':'none'
