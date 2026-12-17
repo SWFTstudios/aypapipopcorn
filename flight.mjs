@@ -98,10 +98,18 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
    panel.style.setProperty('--zoom',1-Math.abs(lift)*.24)
   })
  }
- let last=-1,raf=0
- function draw(){
+ let last=-1,raf=0,shown=-1,before=0
+ // Phone scrolling reports position in uneven bursts. Glide toward the scroll position so the camera moves steadily.
+ function draw(now=performance.now()){
   raf=0
-  const progress=motion.matches?0:T.MathUtils.clamp(-stage.getBoundingClientRect().top/(stage.offsetHeight-frame.offsetHeight),0,1)
+  const goal=motion.matches?0:T.MathUtils.clamp(-stage.getBoundingClientRect().top/(stage.offsetHeight-frame.offsetHeight),0,1)
+  const gap=Math.min(.1,(now-before)/1000||.016)
+  before=now
+  if(shown<0||motion.matches||Math.abs(goal-shown)>.2)shown=goal
+  else shown+=(goal-shown)*(1-Math.exp(-gap*14))
+  if(Math.abs(goal-shown)<.00015)shown=goal
+  else raf=requestAnimationFrame(draw)
+  const progress=shown
   const t=cameraTime(progress)
   if(last===t)return
   last=t
@@ -178,7 +186,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
  document.documentElement.classList.add('flying')
  layoutStory()
  resize();switchPack()
- addEventListener('scroll',()=>{if(!raf&&!motion.matches)raf=requestAnimationFrame(draw)},{passive:true})
+ addEventListener('scroll',()=>{if(!raf&&!motion.matches){before=performance.now();raf=requestAnimationFrame(draw)}},{passive:true})
  new ResizeObserver(resize).observe(frame)
  motion.addEventListener('change',()=>{layoutStory();resize()})
 }
