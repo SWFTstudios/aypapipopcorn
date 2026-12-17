@@ -293,3 +293,18 @@ const tvChannels={
  new ResizeObserver(layout).observe(room);layout()
 }
 restore();refresh();display()
+
+// Side rail: highlight the section in view.
+{
+ const links=[...document.querySelectorAll('.rail a')],targets=new Map()
+ const el={top:document.querySelector('.journey')||document.querySelector('.hero'),flavors:document.querySelector('#flavors'),closeup:document.querySelector('#closeup'),about:document.querySelector('#about')}
+ const io=new IntersectionObserver(es=>es.forEach(e=>targets.set(e.target,e.intersectionRatio)),{threshold:[0,.25,.5,.75,1]})
+ Object.values(el).filter(Boolean).forEach(t=>io.observe(t))
+ const mark=()=>{
+  const mid=innerHeight/2;let best='top'
+  for(const [k,t] of Object.entries(el)){if(!t)continue;const r=t.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)best=k}
+  links.forEach(l=>l.dataset.s===best?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'))
+  document.querySelector('.rail').classList.toggle('dark',best==='closeup'||best==='about')
+ }
+ addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});mark()
+}

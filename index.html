@@ -15,12 +15,27 @@
 </head>
 <body>
 <main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="d-kernel" viewBox="0 0 200 200"><circle cx="100" cy="112" r="34"/><circle cx="68" cy="92" r="26"/><circle cx="132" cy="90" r="28"/><circle cx="100" cy="64" r="26"/><circle cx="62" cy="126" r="20"/><circle cx="140" cy="128" r="20"/></symbol>
+<symbol id="d-butter" viewBox="0 0 200 200"><path d="M36 88L116 66L170 94L90 118Z M36 88V132L90 160V118 M90 160L170 130V94"/><path d="M58 100l30-8M100 110l30-8"/></symbol>
+<symbol id="d-salt" viewBox="0 0 200 200"><path d="M70 70h60l8 20v70a8 8 0 0 1-8 8H70a8 8 0 0 1-8-8V90z M70 70q30-26 60 0 M62 112h76M62 142h76"/><circle cx="88" cy="54" r="1.5"/><circle cx="100" cy="48" r="1.5"/><circle cx="112" cy="54" r="1.5"/></symbol>
+<symbol id="d-churro" viewBox="0 0 200 200"><g transform="rotate(-35 100 100)"><rect x="24" y="82" width="152" height="36" rx="18"/><path d="M48 84V116M68 84V116M88 84V116M108 84V116M128 84V116M148 84V116"/></g><circle cx="40" cy="54" r="2"/><circle cx="62" cy="38" r="2"/><circle cx="160" cy="166" r="2"/><circle cx="144" cy="150" r="2"/></symbol>
+<symbol id="d-swirl" viewBox="0 0 200 200"><path d="M100 100m0 0a6 6 0 1 1 12 0a14 14 0 1 1-28 0a24 24 0 1 1 48 0a36 36 0 1 1-72 0a50 50 0 1 1 100 0"/></symbol>
+<symbol id="d-lime" viewBox="0 0 200 200"><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="50"/><path d="M100 50V150M50 100H150M64 64L136 136M136 64L64 136"/></symbol>
+<symbol id="d-chile" viewBox="0 0 200 200"><path d="M60 70C100 40 160 60 150 120C146 150 120 170 90 176C120 150 120 110 90 90C80 84 70 80 60 70Z M60 70C54 58 62 46 72 44"/></symbol>
+<symbol id="d-spark" viewBox="0 0 40 40"><path d="M20 4V36M4 20H36"/></symbol>
+</defs></svg>
 <div class="journey">
 <div class="frame">
 <header><a class="logo" href="#" aria-label="Ay Papi home"></a>
 <nav><a href="#closeup">Up close</a><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
 <button id="cartOpen" aria-controls="basket" aria-expanded="false">Cart (<span id="count">0</span>)</button></header>
 
+<div class="doodles" aria-hidden="true">
+<div class="set" data-f="0"><svg class="d d1"><use href="#d-butter"/></svg><svg class="d d2"><use href="#d-salt"/></svg><svg class="d d3"><use href="#d-kernel"/></svg><svg class="d d4"><use href="#d-spark"/></svg></div>
+<div class="set" data-f="1"><svg class="d d1"><use href="#d-churro"/></svg><svg class="d d2"><use href="#d-swirl"/></svg><svg class="d d3"><use href="#d-kernel"/></svg><svg class="d d4"><use href="#d-spark"/></svg></div>
+<div class="set" data-f="2"><svg class="d d1"><use href="#d-lime"/></svg><svg class="d d2"><use href="#d-chile"/></svg><svg class="d d3"><use href="#d-kernel"/></svg><svg class="d d4"><use href="#d-spark"/></svg></div>
+</div>
 <div class="billboard" aria-hidden="true"></div>
 <canvas id="flight" aria-hidden="true"></canvas>
 <button id="play" aria-label="Toss popcorn. Drag down to tip the bag or swipe sideways to change flavor." hidden></button>
@@ -43,6 +58,7 @@
  <div class="benefit"><strong></strong><h2></h2><p></p></div>
 </div>
 <section id="flavors">
+<div class="margin-art" aria-hidden="true"><svg class="m m1"><use href="#d-kernel"/></svg><svg class="m m2"><use href="#d-lime"/></svg><svg class="m m3"><use href="#d-churro"/></svg><svg class="m m4"><use href="#d-butter"/></svg></div>
 <svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15 Q10 -9 20 15T40 15T60 15T80 15T100 15T120 15T140 15T160 15T180 15T200 15V30H0Z"/></svg>
 <h2>Meet the flavors</h2>
 <p>Three flavor ideas we’re playing with. Which one’s yours?</p>
@@ -94,6 +110,7 @@
 </div>
 </section>
 </main>
+<nav class="rail" aria-label="Page sections"><a href="#top" data-s="top">Shop</a><a href="#flavors" data-s="flavors">Flavors</a><a href="#closeup" data-s="closeup">Up close</a><a href="#about" data-s="about">About</a></nav>
 <footer><a class="logo" href="#" aria-label="Ay Papi home"></a><a href="#">Back to top</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
 <div id="added" role="status" aria-live="polite"></div>
