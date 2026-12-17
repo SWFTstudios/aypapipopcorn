@@ -62,7 +62,24 @@
 <div class="hint" hidden>Drag to spin · Pinch to zoom</div>
 </aside>
 </section>
-<section id="about"><h2>About Ay Papi!</h2><p>Our favorite part of movie night? Passing the bowl around, then fishing out the pieces with the most seasoning. That’s the idea behind Ay Papi! Popcorn. We’re dreaming up flavors that make every handful worth digging for.</p><button class="quiz">Find my flavor</button></section>
+
+<!-- Lifestyle photo: drop the final photo at media/lifestyle.webp (16:9, about 2400x1350: friends on a couch watching a movie, each holding a bag).
+     Then set the TV screen's position in style.css (.world --tv-x/--tv-y/--tv-w/--tv-h, percent of the photo) so the About section lines up with the TV. -->
+<section class="movie" id="about" aria-labelledby="aboutTitle">
+<div class="room">
+<div class="world">
+<div class="fallback" aria-hidden="true"><i class="couch"></i><i class="lamp"></i></div>
+<img src="media/lifestyle.webp" alt="Friends on a living room couch watching a movie, each holding a bag of Ay Papi popcorn" loading="lazy" decoding="async" onerror="this.remove()">
+<div class="tv"><div class="screen"><div class="about">
+<h2 id="aboutTitle">About Ay Papi!</h2>
+<p>Our favorite part of movie night? Passing the bowl around, then fishing out the pieces with the most seasoning. That’s the idea behind Ay Papi! Popcorn. We’re dreaming up flavors that make every handful worth digging for.</p>
+<button class="quiz" inert>Find my flavor</button>
+</div></div></div>
+</div>
+<div class="movie-copy"><p>Movie night, sorted.</p><button id="enter">Step inside</button></div>
+<button id="leave" hidden>← Back to the room</button>
+</div>
+</section>
 </main>
 <footer><a class="logo" href="#" aria-label="Ay Papi home"></a><a href="#">Back to top</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>

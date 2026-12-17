@@ -211,4 +211,44 @@ document.querySelectorAll('#lineup article').forEach((card,i)=>{
  card.append(b)
 })
 addEventListener('storage',()=>{restore();refresh()})
+// Living-room section: tilt with the pointer, then fly into the TV to reveal About.
+{
+ const room=document.querySelector('.room'),world=room.querySelector('.world'),tv=world.querySelector('.tv')
+ const enter=byId('enter'),leave=byId('leave'),quiz=tv.querySelector('.quiz')
+ const calm=matchMedia('(prefers-reduced-motion: reduce)')
+ let W=0,H=0,L=0,T=0,vw=0,vh=0,tx=0,ty=0,rx=0,ry=0,inside=false,frame=0
+ const pct=name=>parseFloat(getComputedStyle(world).getPropertyValue(name))/100
+ function layout(){
+  vw=room.clientWidth;vh=room.clientHeight
+  W=Math.max(vw,vh*16/9);H=W*9/16;L=(vw-W)/2;T=(vh-H)/2
+  Object.assign(world.style,{width:W+'px',height:H+'px',left:L+'px',top:T+'px'})
+  paint()
+ }
+ function paint(){
+  frame=0
+  if(inside){
+   const x=pct('--tv-x')*W,y=pct('--tv-y')*H,w=pct('--tv-w')*W,h=pct('--tv-h')*H
+   const s=Math.min(vw/w,vh/h)*.96
+   const dx=vw/2-L-W/2-s*(x+w/2-W/2),dy=vh/2-T-H/2-s*(y+h/2-H/2)
+   world.style.transform=`translate3d(${dx}px,${dy}px,0) scale(${s})`
+  }else world.style.transform=`translate3d(${tx}px,${ty}px,0) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.06)`
+ }
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(paint)}
+ room.addEventListener('pointermove',e=>{
+  if(inside||calm.matches||e.pointerType==='touch')return
+  const r=room.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5
+  tx=-nx*vw*.025;ty=-ny*vh*.025;ry=nx*3;rx=-ny*2.4
+  room.classList.add('moving');queue()
+ })
+ function go(on){
+  inside=on;room.classList.remove('moving');room.classList.toggle('in',on)
+  leave.hidden=!on;quiz.inert=!on
+  if(on)setTimeout(()=>leave.focus({preventScroll:true}),calm.matches?0:1500);else{tx=ty=rx=ry=0;enter.focus({preventScroll:true})}
+  paint()
+ }
+ enter.onclick=()=>go(true);leave.onclick=()=>go(false)
+ room.addEventListener('click',e=>{if(!inside&&!e.target.closest('button'))go(true)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inside&&basket.hidden)go(false)})
+ new ResizeObserver(layout).observe(room);layout()
+}
 restore();refresh();display()
