@@ -297,14 +297,32 @@ restore();refresh();display()
 // Side rail: highlight the section in view.
 {
  const links=[...document.querySelectorAll('.rail a')],targets=new Map()
- const el={top:document.querySelector('.journey')||document.querySelector('.hero'),flavors:document.querySelector('#flavors'),closeup:document.querySelector('#closeup'),about:document.querySelector('#about')}
+ const el={top:document.querySelector('.journey')||document.querySelector('#flavors'),flavors:document.querySelector('#flavors'),secret:document.querySelector('#secret'),about:document.querySelector('#about')}
  const io=new IntersectionObserver(es=>es.forEach(e=>targets.set(e.target,e.intersectionRatio)),{threshold:[0,.25,.5,.75,1]})
  Object.values(el).filter(Boolean).forEach(t=>io.observe(t))
  const mark=()=>{
   const mid=innerHeight/2;let best='top'
   for(const [k,t] of Object.entries(el)){if(!t)continue;const r=t.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)best=k}
   links.forEach(l=>l.dataset.s===best?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'))
-  document.querySelector('.rail').classList.toggle('dark',best==='closeup'||best==='about')
+  document.querySelector('.rail').classList.toggle('dark',best==='about')
  }
  addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});mark()
+}
+
+// Secret flavor contest. TODO: set your real handle, hashtag and (optionally) a submit endpoint.
+const contest={tag:'#AyPapiSecret',handle:'',endpoint:''}
+{
+ const form=document.querySelector('.suggest'),box=form.querySelector('.caption'),text=form.querySelector('.cap-text'),note=form.querySelector('.cap-note'),copy=form.querySelector('.copy')
+ const live=tvChannels.socials.filter(s=>s.url)
+ document.querySelector('.follow .socials').innerHTML=live.length?live.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener">${s.name}<small>${s.handle||''}</small></a></li>`).join(''):'<li class="soon">Handles coming soon</li>'
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const f=new FormData(form),name=f.get('name').trim(),combo=f.get('combo').trim(),who=f.get('handle').trim()
+  text.textContent=`My Ay Papi secret flavor: ${name}. ${combo}${who?' ('+who+')':''}\n${contest.handle?contest.handle+' ':''}${contest.tag}`
+  box.hidden=false
+  note.textContent='Paste this into your post on Instagram or TikTok to enter.'
+  if(contest.endpoint)fetch(contest.endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,combo,handle:who})}).catch(()=>{})
+  copy.focus({preventScroll:true})
+ }
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(text.textContent);copy.textContent='Copied!'}catch{copy.textContent='Select the text to copy'}setTimeout(()=>copy.textContent='Copy caption',2200)}
 }
