@@ -62,7 +62,24 @@
 <div class="hint" hidden>Drag to spin · Pinch to zoom</div>
 </aside>
 </section>
-<section id="about"><h2>About Ay Papi!</h2><p>Our favorite part of movie night? Passing the bowl around, then fishing out the pieces with the most seasoning. That’s the idea behind Ay Papi! Popcorn. We’re dreaming up flavors that make every handful worth digging for.</p><button class="quiz">Find my flavor</button></section>
+
+<!-- Lifestyle photo: media/lifestyle.webp (16:9, 2400x1350) plus media/lifestyle-1200.webp for phones.
+     When swapping the photo, update the TV box in style.css (.world --tv-x/--tv-y/--tv-w/--tv-h, percent of the photo) and the TV corner points (data-quad, fractions of that box) so About lines up with the screen. -->
+<section class="movie" id="about" aria-labelledby="aboutTitle">
+<div class="room">
+<div class="world">
+<div class="fallback" aria-hidden="true"><i class="couch"></i><i class="lamp"></i></div>
+<img src="media/lifestyle.webp" srcset="media/lifestyle-1200.webp 1200w, media/lifestyle.webp 2400w" sizes="max(100vw, 178svh)" width="2400" height="1350" alt="A family on the living room floor watching a movie on the TV" loading="lazy" decoding="async" onerror="this.remove()">
+<div class="tv" data-quad="0,0 1,.11 .994,.898 .016,1"><div class="screen"><div class="about">
+<h2 id="aboutTitle">About Ay Papi!</h2>
+<p>Our favorite part of movie night? Passing the bowl around, then fishing out the pieces with the most seasoning. That’s the idea behind Ay Papi! Popcorn. We’re dreaming up flavors that make every handful worth digging for.</p>
+<button class="quiz" inert>Find my flavor</button>
+</div></div></div>
+</div>
+<div class="movie-copy"><p>Movie night, sorted.</p><button id="enter">Step inside</button></div>
+<button id="leave" hidden>← Back to the room</button>
+</div>
+</section>
 </main>
 <footer><a class="logo" href="#" aria-label="Ay Papi home"></a><a href="#">Back to top</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
