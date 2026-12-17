@@ -20,8 +20,9 @@ export function fly({T,pouch,gold,small,big,corn,rand}){
  const shell=pouch.clone(),open=shell.attributes.position.clone()
  for(let i=0;i<open.count;i++){
   const x=open.getX(i),y=open.getY(i),z=open.getZ(i)
-  const radius=Math.sqrt(Math.max(0,1-(x/1.01)**2))
-  open.setZ(i,lerp(z,(.55+.022*Math.sin(x*19+y*5))*radius,s(Math.abs(y),.69,1.21)))
+  const u=shell.attributes.uv.getX(i)*2-1
+  const radius=Math.sqrt(Math.max(0,1-u*u))
+  open.setZ(i,(.59+.016*Math.sin(x*19+y*5)+.012*Math.cos(23*y+x*3))*radius)
  }
  shell.morphAttributes.position=[open]
  const skins=[]
@@ -45,8 +46,8 @@ export function fly({T,pouch,gold,small,big,corn,rand}){
   const y=1.22-j*.132
   for(let i=0;i<15;i++){
    const phi=tau*(i+rand()*.7)/15+j*.63
-   const size=.105+rand()*.061
-   const r=(i%3===0?.54:.79)+rand()*.09
+   const size=.098+rand()*.042
+   const r=(i%3===0?.51:.698)+rand()*.06
    kernels.push({x:r*.91*Math.cos(phi),y:y+.07*rand(),z:r*.5*Math.sin(phi),size,phi,twist:rand()*tau})
    field.setColorAt(kernels.length-1,new T.Color().setScalar(.72+.28*rand()))
   }
@@ -84,7 +85,7 @@ export function fly({T,pouch,gold,small,big,corn,rand}){
   camera.rotation.set(-angle,0,.17*Math.sin(travel*tau)*bend,'XYZ')
   pack.rotation.set(0,-.18*(1-rise),-.135*(1-rise))
   for(const obj of skins)obj.morphTargetInfluences[0]=opening
-  lamp.intensity=.12*bend
+  lamp.intensity=.065*bend
   const burst=s(t,0,.22)
   sky.forEach(({o,x,y,k},i)=>{
    const d=3.4-i%3*.48
@@ -95,16 +96,16 @@ export function fly({T,pouch,gold,small,big,corn,rand}){
    o.visible=burst<1
   })
   field.visible=t>.04
-  const fill=s(t,.05,.21)
+  const fill=s(t,.12,.242)
   kernels.forEach(({x,y,z,size,phi,twist},i)=>{
-   item.position.set(x,y,z)
+   item.position.set(x,y,z*opening)
    item.rotation.set(phi+t*.42,twist+t,phi+twist)
    item.scale.set(size,size*.92,size*1.09).multiplyScalar(fill)
    item.updateMatrix()
    field.setMatrixAt(i,item.matrix)
   })
   field.instanceMatrix.needsUpdate=true
-  close.forEach((o,i)=>{o.visible=t>.21;o.rotation.y=i*.8+t*2})
+  close.forEach((o,i)=>{o.visible=t>.16;o.scale.setScalar((.106+.013*Math.cos(i))*s(t,.16,.245));o.rotation.y=i*.8+t*2})
   title.style.opacity=1-s(t,.01,.135)
   title.style.transform='translate(-50%,'+(-rise*110)+'%) rotate(-4deg) skew(-5deg) scale('+(1+rise)+')'
   hint.style.opacity=1-s(t,0,.055)
