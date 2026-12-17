@@ -211,10 +211,17 @@ document.querySelectorAll('#lineup article').forEach((card,i)=>{
  card.append(b)
 })
 addEventListener('storage',()=>{restore();refresh()})
+// What plays on the living-room TV. Fill these in to light up channels 2 and 3.
+// video: a YouTube id (loads only when played) or an mp4 path like 'media/reel.mp4'; poster is optional.
+// socials: add a url for each account and the tile appears on channel 3.
+const tvChannels={
+ video:{youtube:'',mp4:'',poster:''},
+ socials:[{name:'Instagram',url:'',handle:''},{name:'TikTok',url:'',handle:''},{name:'YouTube',url:'',handle:''}]
+}
 // Living-room section: tilt with the pointer, then fly into the TV to reveal About.
 {
  const room=document.querySelector('.room'),world=room.querySelector('.world'),tv=world.querySelector('.tv')
- const screen=tv.querySelector('.screen'),enter=byId('enter'),leave=byId('leave'),quiz=tv.querySelector('.quiz')
+ const screen=tv.querySelector('.screen'),remote=tv.querySelector('.remote'),panes=[...tv.querySelectorAll('.pane')],enter=byId('enter'),leave=byId('leave'),quiz=tv.querySelector('.quiz')
  const calm=matchMedia('(prefers-reduced-motion: reduce)')
  let W=0,H=0,L=0,T=0,vw=0,vh=0,tx=0,ty=0,rx=0,ry=0,inside=false,frame=0
  const pct=name=>parseFloat(getComputedStyle(world).getPropertyValue(name))/100
@@ -257,9 +264,26 @@ addEventListener('storage',()=>{restore();refresh()})
   tx=-nx*vw*.025;ty=-ny*vh*.025;ry=nx*3;rx=-ny*2.4
   room.classList.add('moving');queue()
  })
+ function tune(n){
+  panes.forEach(p=>p.hidden=p.dataset.ch!==String(n))
+  remote.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===String(n))))
+  if(n!==2){const v=tv.querySelector('.player video');if(v)v.pause();const f=tv.querySelector('.player iframe');if(f)build()}
+ }
+ remote.onclick=e=>{const b=e.target.closest('[data-go]');if(b)tune(b.dataset.go)}
+ function build(){
+  const box=tv.querySelector('.player'),{youtube,mp4,poster}=tvChannels.video
+  if(mp4){box.innerHTML='<video controls playsinline preload="none" '+(poster?'poster="'+poster+'" ':'')+'src="'+mp4+'"></video>'}
+  else if(youtube){
+   box.innerHTML='<button class="play" aria-label="Play the video">▶ Play</button>'
+   box.firstChild.onclick=()=>{box.innerHTML='<iframe title="Ay Papi video" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(youtube)+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'}
+  }else box.innerHTML='<div class="nosignal" role="img" aria-label="No signal. A new reel is coming soon."><b>NO SIGNAL</b><span>New reel coming soon</span></div>'
+ }
+ build()
+ const live=tvChannels.socials.filter(s=>s.url)
+ tv.querySelector('.socials').innerHTML=live.length?live.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener">${s.name}<small>${s.handle||''}</small></a></li>`).join(''):'<li class="soon">Handles coming soon</li>'
  function go(on){
   inside=on;room.classList.remove('moving');room.classList.toggle('in',on)
-  leave.hidden=!on;quiz.inert=!on
+  leave.hidden=!on;quiz.inert=remote.inert=!on;if(!on)tune(1)
   if(on)setTimeout(()=>leave.focus({preventScroll:true}),calm.matches?0:1500);else{tx=ty=rx=ry=0;enter.focus({preventScroll:true})}
   paint()
  }
