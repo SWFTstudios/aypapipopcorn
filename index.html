@@ -112,35 +112,54 @@
 </div>
 </section>
 
-<!-- Lifestyle photo: media/lifestyle.webp (16:9, 2400x1350) plus media/lifestyle-1200.webp for phones.
-     When swapping the photo, update the TV box in style.css (.world --tv-x/--tv-y/--tv-w/--tv-h, percent of the photo) and the TV corner points (data-quad, fractions of that box) so About lines up with the screen. -->
-<section class="movie" id="about" aria-labelledby="aboutTitle">
-<div class="room">
-<div class="world">
-<div class="fallback" aria-hidden="true"><i class="couch"></i><i class="lamp"></i></div>
-<img src="media/lifestyle.webp" srcset="media/lifestyle-1200.webp 1200w, media/lifestyle.webp 2400w" sizes="max(100vw, 178svh)" width="2400" height="1350" alt="A family on the living room floor watching a movie on the TV" loading="lazy" decoding="async" onerror="this.remove()">
-<div class="tv" data-quad="0,0 1,.11 .994,.898 .016,1"><div class="screen"><div class="about">
-<section class="pane" data-ch="1" aria-label="Channel 1, About">
-<h2 id="aboutTitle">The last handful.</h2>
-<p>We always dig for the pieces with the most seasoning. That’s where Ay Papi! started. We mix real ingredients in unexpected ways so the first handful tastes as good as the last.</p>
-<button class="quiz" inert>Find my flavor</button>
-</section>
-<section class="pane" data-ch="2" aria-label="Channel 2, Now playing" hidden>
-<h2>Now playing</h2>
-<div class="player"></div>
-</section>
-<section class="pane" data-ch="3" aria-label="Channel 3, Follow along" hidden>
-<h2>Follow along</h2>
-<ul class="socials"></ul>
-</section>
-<nav class="remote" aria-label="TV channels" inert>
-<button data-go="1" aria-pressed="true">1 About</button><button data-go="2" aria-pressed="false">2 Watch</button><button data-go="3" aria-pressed="false">3 Follow</button>
-</nav>
-</div></div></div>
-</div>
-<div class="movie-copy"><p>Pass the bowl.</p><button id="enter">Our story ↗</button></div>
-<button id="leave" hidden>← Back to the room</button>
-</div>
+<section class="movie" id="about" aria-label="Ay Papi! movie night">
+ <div class="room">
+  <div class="projection">
+  <div class="world">
+   <!-- Screen corners in source pixels, clockwise from top left. -->
+   <img src="media/loft.jpg" width="1672" height="941" loading="lazy" decoding="async"
+    data-corners="58,72 559,131 556,389 54,393" alt="Friends sharing Ay Papi! popcorn in a brick loft overlooking Manhattan">
+   <img src="media/lounge.jpg" width="1672" height="941" loading="lazy" decoding="async"
+    data-corners="37,54 456,122 453,372 34,361" alt="Four friends laughing over popcorn on a green sofa at dusk" hidden>
+  </div>
+   <div class="screen">
+    <div id="tvFilm" data-ch="film" role="img" aria-label="The Balcony, an Ay Papi! short" aria-describedby="filmStory"></div>
+    <div class="pane" data-ch="about" hidden>
+     <h2>The last handful.</h2>
+     <p>We always dig for the pieces with the most seasoning. That’s where Ay Papi! started. We mix real ingredients in unexpected ways so the first handful tastes as good as the last.</p>
+     <button class="quiz">Find my flavor</button>
+    </div>
+    <div class="pane" data-ch="pairings" hidden>
+     <h2>Movie menu</h2>
+     <div class="movie-menu"></div>
+    </div>
+    <div class="pane" data-ch="create" hidden>
+     <h2>Plot twist.</h2>
+     <p>You get to name the next bag. What would you put in it?</p>
+     <button id="tvCreate">Create a flavor ↗</button>
+    </div>
+   </div>
+  </div>
+  <div class="movie-copy">
+   <div>
+    <span class="on-air">Ay Papi! Cinema &nbsp; / &nbsp; The Balcony</span>
+    <h2>Pass the bowl.</h2>
+    <div class="movie-actions"><button id="enter">▶ &nbsp;Watch intro</button><button id="story">Our story ↗</button></div>
+   </div>
+   <div class="rooms" role="group" aria-label="Choose a room">
+    <button aria-pressed="true">The Loft</button><button aria-pressed="false">The Lounge</button>
+   </div>
+  </div>
+  <div class="tv-ui" hidden>
+   <button id="leave">← Back to the room</button>
+   <div class="tv-controls">
+    <div class="transport"><button id="tvPause">Pause</button><button id="tvReplay">Replay</button><button id="tvSound" aria-pressed="false">Sound off</button></div>
+    <nav class="remote" aria-label="TV channels">
+     <button data-go="film" aria-pressed="true">Intro</button><button data-go="about" aria-pressed="false">About</button><button data-go="pairings" aria-pressed="false">Pairings</button><button data-go="create" aria-pressed="false">Create</button>
+    </nav>
+   </div>
+  </div>
+ </div>
 </section>
 </main>
 <nav class="rail" aria-label="Page sections"><a href="#top" data-s="top">Shop</a><a href="#flavors" data-s="flavors">Flavors</a><a href="#mix" data-s="mix">Mix Bar</a><a href="#secret" data-s="secret">Secret</a><a href="#about" data-s="about">About</a></nav>

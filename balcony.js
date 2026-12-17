@@ -1,6 +1,9 @@
 // A short, responsive animated title sequence. All coordinates are in street space.
 ;(()=>{
  const film=document.getElementById('balcony'), screen=film.querySelector('svg'), audio=film.querySelector('.sound'), pause=film.querySelector('.pause-film')
+ const tv=document.getElementById('tvFilm'),room=tv.closest('.room')
+ const tvPause=document.getElementById('tvPause'),tvSound=document.getElementById('tvSound')
+ const punch=film.querySelector('.punch')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const ink='#20122e', butter='#fff3ce', sun='#ffbc49', rose='#fe6274'
  const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -111,7 +114,7 @@
  const pop=x=>{x=unit(x)-1;return 1+2.70158*x*x*x+1.70158*x*x}
  let wide=0
  function layout(){
-  wide=Math.max(368,film.clientWidth*900/Math.max(1,film.clientHeight))
+  wide=film.open?Math.max(368,film.clientWidth*900/Math.max(1,film.clientHeight)):1600
   screen.setAttribute('viewBox',[-wide/2,0,wide,900].join(' '))
  }
  const duration=9310
@@ -141,11 +144,11 @@
   move('Face',-22,210+Math.sin(chew*Math.PI*4)*2,1,-6*Math.sin(Math.PI*toss)+4*ease((t-5.45)/.6))
   el('Bite').style.opacity=bite;el('Smile').style.opacity=1-bite
   move('Snack',0,12-15*pop((t-5.31)/.53))
-  film.querySelector('.punch').style.opacity=ease((t-5.4)/.27)
-  film.querySelector('.punch b').style.transform='translateY('+(40*(1-pop((t-5.4)/.47)))+'px) rotate(-4deg)'
+  punch.style.opacity=ease((t-5.4)/.27)
+  punch.firstElementChild.style.transform='translateY('+(40*(1-pop((t-5.4)/.47)))+'px) rotate(-4deg)'
   const exit=ease((t-8.06)/.59)
-  film.style.opacity=1-exit
-  film.style.setProperty('--elapsed',t*1000/duration)
+  if(film.open)film.style.opacity=1-exit
+  ;(film.open?film:tv).style.setProperty('--elapsed',ms/duration)
   if(t<7.2&&!ms)for(let i=0;i<26;i++)move('Fly'+i,0,0,0)
   if(t<7.2)return
   for(let i=0;i<26;i++){
@@ -188,6 +191,7 @@
  }
  function sound(on){
   muted=!on
+  const audio=film.open?film.querySelector('.sound'):tvSound
   audio.textContent=on?'Sound on':'Sound off'
   audio.setAttribute('aria-pressed',String(on))
   if(!on){silence();return}
@@ -195,52 +199,96 @@
   if('speechSynthesis' in window)speechSynthesis.getVoices()
  }
  const cues=[[820,call],[1810,()=>effect(340,0)],[2030,()=>effect(510,0)],[5210,()=>effect(530,0)],[5950,()=>{for(let i=0;i<8;i++)effect(0,i*.038,true)}],[6340,()=>[392,494,587,784].forEach((hz,i)=>effect(hz,i*.09))],[7910,()=>{for(let i=0;i<11;i++)effect(200+i*46,i*.06)}]]
- let raf=0,stamp=0,elapsed=0,paused=false,returnTo
- function end(){
-  cancelAnimationFrame(raf);silence()
-  if(!film.open)return
-  film.close();document.documentElement.classList.remove('at-movies')
-  if(returnTo?.getClientRects().length)returnTo.focus({preventScroll:true})
+ // The dialog and both photographed TVs share one SVG and one playback clock.
+ let raf=0,stamp=0,elapsed=0,paused=true,returnTo
+ let visible=false,tuned=true,previewed=false,ended=false
+ function stop(){
+  cancelAnimationFrame(raf)
+  paused=true
+  if(voice){speechSynthesis.cancel();voice=null}
+  ac?.suspend().catch(()=>{})
+  if(film.open)pause.textContent='Play'
+  else tvPause.textContent='Play'
+ }
+ function play(){
+  if(!film.open&&!tuned)return
+  cancelAnimationFrame(raf)
+  if(ended){elapsed=0;ended=false;draw(0)}
+  paused=false
+  ;(film.open?pause:tvPause).textContent='Pause'
+  ac?.resume().catch(()=>{})
+  stamp=performance.now();raf=requestAnimationFrame(tick)
+ }
+ function restart(){
+  stop();elapsed=0;ended=false;draw(0);play()
  }
  function tick(now){
-  if(!film.open||paused)return
-  let before=elapsed
+  if(paused)return
+  const before=elapsed
   elapsed+=Math.max(0,Math.min(130,now-stamp));stamp=now
-  if(elapsed>=duration){end();return}
+  if(elapsed>=duration){
+   if(film.open){end();return}
+   stop();ended=true
+   draw(0);draw(7680);tv.style.setProperty('--elapsed',1)
+   return
+  }
   draw(elapsed)
   for(const [at,f] of cues)if(at>before&&at<=elapsed)try{f()}catch{}
   raf=requestAnimationFrame(tick)
  }
- function hold(on){
-  paused=on;pause.textContent=paused?'Play':'Pause'
-  cancelAnimationFrame(raf)
-  if(paused){
-   if(voice) speechSynthesis.cancel()
-   ac?.suspend().catch(()=>{})
-  }else{
-   ac?.resume().catch(()=>{})
-   stamp=performance.now();raf=requestAnimationFrame(tick)
-  }
+ function preview(){
+  if(!visible||film.open||!tuned||previewed||document.hidden||reduced.matches)return
+  previewed=true;restart()
+ }
+ function mountTV(){
+  tv.append(screen,punch)
+  layout();sound(false);elapsed=0;ended=true;paused=true
+  draw(0);draw(7600);tvPause.textContent='Play'
+  tv.style.setProperty('--elapsed',0)
+  preview()
+ }
+ function end(){
+  if(!film.open)return
+  stop();silence()
+  film.close();document.documentElement.classList.remove('at-movies')
+  mountTV()
+  if(returnTo?.getClientRects().length)returnTo.focus({preventScroll:true})
  }
  function begin(trigger){
   if(film.open)return
-  returnTo=trigger
+  stop();silence();returnTo=trigger
+  film.querySelector('.film-controls').before(screen,punch)
   film.showModal();document.documentElement.classList.add('at-movies')
-  elapsed=0;layout();draw(0);sound(false);hold(false)
+  layout();sound(false);restart()
   try{sessionStorage.setItem('aypapi.balcony.1','seen')}catch{}
  }
- audio.onclick=()=>{
+ audio.onclick=tvSound.onclick=()=>{
   sound(muted)
-  if(!muted&&elapsed>=820){elapsed=0;draw(0);hold(false)}
+  if(!muted&&(elapsed>=820||ended))restart()
  }
- pause.onclick=()=>hold(!paused)
+ pause.onclick=tvPause.onclick=()=>paused?play():stop()
+ document.getElementById('tvReplay').onclick=restart
  film.querySelector('.skip-film').onclick=end
  film.oncancel=e=>{e.preventDefault();end()}
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&film.open)hold(true)})
+ room.addEventListener('tune',e=>{
+  tuned=e.detail.channel==='film'
+  if(film.open)return
+  stop();sound(false)
+  if(tuned&&e.detail.inside){previewed=true;restart()}
+  else if(tuned)mountTV()
+ })
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting&&entry.intersectionRatio>=.3
+  if(film.open)return
+  if(!visible){stop();sound(false)}
+  else preview()
+ },{threshold:[0,.3]}).observe(room)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else preview()})
  window.addEventListener('resize',()=>{if(film.open){layout();draw(elapsed)}})
  window.addEventListener('hashchange',end)
- reduced.addEventListener('change',()=>{if(reduced.matches)end()})
+ reduced.addEventListener('change',()=>{if(reduced.matches){stop();end()}})
  for(const b of document.querySelectorAll('.replay-film'))b.addEventListener('click',()=>begin(b.closest('#mobileLinks')?document.getElementById('openMenu'):b))
+ mountTV()
  let seen=false
  try{seen=!!sessionStorage.getItem('aypapi.balcony.1')}catch{}
  if(!location.hash&&!reduced.matches&&scrollY<4&&(!seen||new URLSearchParams(location.search).get('intro')==='1'))begin()
