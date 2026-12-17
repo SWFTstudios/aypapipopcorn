@@ -34,7 +34,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   }
  }
  const surface=new T.MeshStandardMaterial({...corn,color:0xfffcef})
- const shop=$('.shop')
+ const shop=$('.shop'),doodles=$('.doodles')
  const field=new T.InstancedMesh(small,surface,850)
  const item=new T.Object3D()
  const kernels=[]
@@ -151,6 +151,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
    o.rotation.y=i*.8+t*2
   })
   shop.style.opacity=1-s(t,0,.065)
+  if(doodles)doodles.style.opacity=1-s(t,0,.09)
   shop.inert=t>.05
   skip.style.visibility=t<.08?'hidden':'visible'
   title.style.opacity=1-s(t,.01,.135)

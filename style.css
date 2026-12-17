@@ -240,3 +240,42 @@ html:not(.flying) .purchase{position:static;color:var(--cream)}
 #leave{position:absolute;top:18px;left:18px;opacity:0;transition:opacity .6s .9s}
 .room.in #leave{opacity:1}
 @media(prefers-reduced-motion:reduce){.screen,.world,.room.moving .world,.movie-copy,#leave{transition:none}}
+
+/* Faint line art that fills desktop margins */
+.doodles{position:absolute;inset:0;pointer-events:none;color:var(--cream)}
+.doodles .set{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+.frame[data-variant="0"] .doodles .set[data-f="0"],.frame[data-variant="1"] .doodles .set[data-f="1"],.frame[data-variant="2"] .doodles .set[data-f="2"]{opacity:.24}
+.doodles svg,.margin-art svg{position:absolute;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.doodles .d1{left:5%;top:24%;width:15vw;transform:rotate(-12deg)}
+.doodles .d2{left:11%;top:58%;width:11vw;transform:rotate(8deg)}
+.doodles .d3{right:6%;top:22%;width:12vw;transform:rotate(14deg)}
+.doodles .d4{right:12%;top:62%;width:3vw}
+.doodles .d3,.doodles .d2{animation:drift 11s ease-in-out infinite alternate}
+.doodles .d1,.doodles .d4{animation:drift 14s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{translate:0 -14px}}
+@media(max-aspect-ratio:1/1),(max-width:900px){.doodles{display:none}}
+.margin-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--cream)}
+.margin-art svg{opacity:.22}
+.margin-art .m1{left:9%;top:36px;width:10vw;transform:rotate(-10deg)}
+.margin-art .m2{right:9%;top:30px;width:10vw;transform:rotate(8deg)}
+.margin-art .m3{left:10%;bottom:14px;width:11vw;transform:rotate(6deg)}
+.margin-art .m4{right:10%;bottom:6px;width:11vw;transform:rotate(-8deg)}
+#flavors{position:relative;padding-bottom:70px}
+@media(min-width:1280px){#flavors{padding-bottom:190px}}
+#flavors>*:not(.margin-art):not(.wave){position:relative}
+@media(max-width:1279px){.margin-art{display:none}}
+/* Section rail */
+.rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px;align-items:flex-end;z-index:30}
+.rail a{position:relative;display:flex;align-items:center;gap:10px;padding:5px 0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--cream);text-decoration:none;opacity:.6;transition:opacity .2s}
+.rail a:after{content:'';width:10px;height:10px;border:2px solid currentColor;border-radius:50%}
+.rail a[aria-current]:after{background:currentColor}
+.rail a span{display:none}
+.rail a{text-shadow:0 1px 4px rgba(30,5,5,.35)}
+.rail.dark a{color:var(--ink);text-shadow:none}
+.rail a:not([aria-current]){font-size:0}
+.rail a:not([aria-current]):after{font-size:1rem}
+.rail a:hover,.rail a:focus-visible,.rail a[aria-current]{opacity:1}
+.rail a:hover,.rail a:focus-visible{font-size:.8rem}
+@media(min-width:1280px) and (min-aspect-ratio:1/1){.rail{display:flex}}
+.rail.dark{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.doodles svg{animation:none!important}.doodles .set{transition:none}}
