@@ -18,14 +18,13 @@ copyFileSync('node_modules/three/build/three.core.js','dist/three.core.js')
 copyFileSync('node_modules/three/LICENSE','dist/three-license.txt')
 // Publish a matching set of modules and styles for each release.
 const version=process.env.WORKERS_CI_COMMIT_SHA?.slice(0,12)||Date.now().toString(36)
-for(const filename of ['index.html','viewer.mjs','flight.mjs','play.mjs']){
- const file='dist/'+filename
- const source=readFileSync(file,'utf8')
- writeFileSync(file,source.replace(/(kernels\.mjs|play\.mjs|flight\.mjs|viewer\.mjs|app\.js|style\.css|snack\.json|three\.module\.js)(?=['"])/g,'$1?v='+version))
+// Use release-specific paths so stale edge assets cannot replace today's storefront.
+const assets=['app.js','viewer.mjs','flight.mjs','play.mjs','kernels.mjs','style.css','three.module.js','three.core.js']
+const stamp=file=>file.replace(/(\.[^.]+)$/,'.'+version+'$1')
+for(const name of ['index.html',...assets]){
+ let source=readFileSync('dist/'+name,'utf8')
+ for(const asset of assets)source=source.replaceAll("'./"+asset+"'", "'./"+stamp(asset)+"'").replaceAll('"./'+asset+'"','"./'+stamp(asset)+'"').replaceAll('"'+asset+'"','"'+stamp(asset)+'"')
+ writeFileSync('dist/'+(name==='index.html'?name:stamp(name)),source)
 }
-// three.module.js imports three.core.js without a version, so stamp it too.
-const three=readFileSync('dist/three.module.js','utf8')
-writeFileSync('dist/three.module.js',three.replace(/(['"]\.\/three\.core\.js)(['"])/g,'$1?v='+version+'$2'))
-// Versioned files never change under the same URL, so browsers can keep them for a year.
 const keep='  Cache-Control: public, max-age=31536000, immutable\n'
-writeFileSync('dist/_headers','/*.mjs\n'+keep+'/*.js\n'+keep+'/*.css\n'+keep+'/snack.json\n'+keep+'/media/*\n  Cache-Control: public, max-age=604800\n')
+writeFileSync('dist/_headers',assets.map(name=>'/'+stamp(name)+'\n'+keep).join('')+'/index.html\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/media/*\n  Cache-Control: public, max-age=604800\n')
