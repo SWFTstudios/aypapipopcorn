@@ -214,7 +214,7 @@ addEventListener('storage',()=>{restore();refresh()})
 // Living-room section: tilt with the pointer, then fly into the TV to reveal About.
 {
  const room=document.querySelector('.room'),world=room.querySelector('.world'),tv=world.querySelector('.tv')
- const enter=byId('enter'),leave=byId('leave'),quiz=tv.querySelector('.quiz')
+ const screen=tv.querySelector('.screen'),enter=byId('enter'),leave=byId('leave'),quiz=tv.querySelector('.quiz')
  const calm=matchMedia('(prefers-reduced-motion: reduce)')
  let W=0,H=0,L=0,T=0,vw=0,vh=0,tx=0,ty=0,rx=0,ry=0,inside=false,frame=0
  const pct=name=>parseFloat(getComputedStyle(world).getPropertyValue(name))/100
@@ -224,8 +224,25 @@ addEventListener('storage',()=>{restore();refresh()})
   Object.assign(world.style,{width:W+'px',height:H+'px',left:L+'px',top:T+'px'})
   paint()
  }
+ // Map the flat screen onto the TV's real, angled corners, then square it up as we fly in.
+ function quad(){
+  const pts=tv.dataset.quad.split(' ').map(p=>p.split(',').map(Number))
+  const w=tv.offsetWidth,h=tv.offsetHeight
+  if(!w||!h)return ''
+  const src=[[0,0],[w,0],[w,h],[0,h]],dst=pts.map(([x,y])=>[x*w,y*h])
+  const m=[],v=[]
+  src.forEach(([x,y],i)=>{const [u,t]=dst[i];m.push([x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-t*x,-t*y]);v.push(u,t)})
+  for(let i=0;i<8;i++){
+   let p=i;for(let r=i+1;r<8;r++)if(Math.abs(m[r][i])>Math.abs(m[p][i]))p=r
+   ;[m[i],m[p]]=[m[p],m[i]];[v[i],v[p]]=[v[p],v[i]]
+   for(let r=0;r<8;r++)if(r!==i){const f=m[r][i]/m[i][i];for(let c=i;c<8;c++)m[r][c]-=f*m[i][c];v[r]-=f*v[i]}
+  }
+  const [a,b,c,d,e,f,g,k]=v.map((x,i)=>x/m[i][i])
+  return `matrix3d(${a},${d},0,${g},${b},${e},0,${k},0,0,1,0,${c},${f},0,1)`
+ }
  function paint(){
   frame=0
+  screen.style.transform=inside?'none':quad()
   if(inside){
    const x=pct('--tv-x')*W,y=pct('--tv-y')*H,w=pct('--tv-w')*W,h=pct('--tv-h')*H
    const s=Math.min(vw/w,vh/h)*.96
