@@ -1,0 +1,26 @@
+name: Bake popcorn meshes
+on:
+  push:
+    branches: [main]
+    paths: [model.py, .github/workflows/bake.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mesh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install headless Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+      - name: Generate browser meshes
+        run: blender -b --factory-startup --python-exit-code 1 -P model.py
+      - name: Save optimized geometry
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add snack.json.gz
+          git diff --cached --quiet || git commit -m "Bake Ay Papi meshes in Blender"
+          git push
