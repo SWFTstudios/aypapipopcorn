@@ -86,7 +86,7 @@ qty.previousElementSibling.onclick=()=>{amount=Math.max(1,amount-1);display()}
 qty.nextElementSibling.onclick=()=>{amount=Math.min(99,amount+1);display()}
 let swipe
 frame.addEventListener('pointerdown',e=>{
- if(e.isPrimary&&!e.target.closest('a,button')&&!document.querySelector('.shop').inert)
+ if(!frame.dataset.playable&&e.isPrimary&&!e.target.closest('a,button')&&!document.querySelector('.shop').inert)
   swipe=[e.clientX,e.clientY,e.pointerId]
 })
 frame.addEventListener('pointercancel',()=>swipe=null)
@@ -128,13 +128,28 @@ function save(){
  catch{basket.querySelector('.note').textContent='Saved for this visit only. Checkout isn’t available yet.'}
  refresh()
 }
+let noticeTimer
 function add(i,n){
  cart[i]=Math.min(999,cart[i]+n)
- save();basket.showModal()
+ save()
+ const note=byId('added')
+ note.textContent='✓  '+n+' × '+flavors[i][0]+' added'
+ note.classList.add('show')
+ clearTimeout(noticeTimer)
+ noticeTimer=setTimeout(()=>note.classList.remove('show'),2400)
 }
 byId('add').onclick=()=>{add(chosen,amount);amount=1;display()}
-byId('cartOpen').onclick=()=>basket.showModal()
-byId('more').onclick=()=>basket.close()
+function cartPanel(open){
+ basket.hidden=!open
+ byId('cartOpen').setAttribute('aria-expanded',String(open))
+ byId('added').classList.remove('show')
+ if(open)byId('closeCart').focus({preventScroll:true})
+}
+byId('cartOpen').onclick=()=>cartPanel(basket.hidden)
+byId('more').onclick=byId('closeCart').onclick=()=>cartPanel(false)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!basket.hidden){cartPanel(false);byId('cartOpen').focus({preventScroll:true})}
+})
 document.querySelectorAll('#lineup article').forEach((card,i)=>{
  const b=document.createElement('button')
  b.textContent='Add to cart'

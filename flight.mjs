@@ -1,3 +1,4 @@
+import {createPlay} from './play.mjs'
 export function fly({T,pouch,gold,small,big,corn,rand,maps}){
  const $=s=>document.querySelector(s)
  const stage=$('.journey'),frame=$('.frame'),canvas=$('#flight')
@@ -63,6 +64,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
  floor.position.y=-1.24
  floor.scale.y=.84
  pack.add(floor)
+ const play=createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,maps,frame,motion,pack})
  const title=$('.billboard'),hint=$('.invite'),skip=$('.skip'),exit=$('.outro'),header=$('.frame header')
  const track=$('.track')
  let last=-1,raf=0
@@ -74,22 +76,23 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   const aspect=camera.aspect
   const start=Math.max(8.54,4.72/aspect)
   const rise=s(t,0,.33),dive=s(t,.27,.515),finish=s(t,.855,.993)
-  const angle=lerp(.055,Math.PI/2,rise)
-  const opening=s(t,.018,.18)
+  const angle=lerp(.09,Math.PI/2,rise)
+  const opening=1
+  pack.visible=t>=.115
   const travel=T.MathUtils.clamp((t-.515)/.43,0,1)
-  const target=lerp(-.035,1.32,rise)
+  const target=lerp(.046,1.32,rise)
   const distance=lerp(lerp(start,Math.max(2.85,1.83/aspect),rise),.63,dive)
   const bend=s(t,.43,.54)
   camera.fov=42+39*s(t,.28,.55)
   camera.updateProjectionMatrix()
   camera.position.set(.029*bend*Math.sin(travel*tau),target+distance*Math.sin(angle)-3.83*travel,distance*Math.cos(angle)+.025*bend*Math.sin(travel*tau*2))
   camera.rotation.set(-angle,0,.17*Math.sin(travel*tau)*bend,'XYZ')
-  pack.rotation.set(0,-.10*(1-rise),-.083*(1-rise))
+  pack.rotation.set(0,-.10*(1-rise),-.04*(1-rise))
   for(const obj of skins)obj.morphTargetInfluences[0]=opening
   lamp.intensity=.065*bend
-  floor.visible=t>.135&&t<.33;floor.scale.set(.93,.78*opening,1)
-  field.visible=t>.135
-  const fill=s(t,.135,.185)
+  floor.visible=t<.33;floor.scale.set(.93,.78*opening,1)
+  field.visible=pack.visible
+  const fill=s(t,.115,.175)
   const extend=s(t,.303,.33)
   kernels.forEach(({x,y,z,size,phi,twist,band},i)=>{
    const pass=s(y-camera.position.y,-.64,-.22)
@@ -103,7 +106,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   })
   field.instanceMatrix.needsUpdate=true
   close.forEach((o,i)=>{
-   o.visible=t>.15
+   o.visible=pack.visible
    o.scale.setScalar((.106+.013*Math.cos(i))*(o.position.y>=-1.10?fill:extend))
    o.rotation.y=i*.8+t*2
   })
@@ -123,6 +126,7 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   exit.inert=t<.94
   exit.style.transform='scale('+(.63+.37*finish)+')'
   track.style.transform='scaleX('+t+')'
+  play(t)
   renderer.render(world,camera)
  }
  function resize(){
@@ -135,10 +139,6 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
  function switchPack(){
   for(const skin of skins)if(skin.material.map)skin.material.map=maps[chosen]
   surface.color.set([0xfffcef,0xed9d52,0xffdb86][chosen])
-  if(!motion.matches){
-   canvas.getAnimations().forEach(a=>a.cancel())
-   canvas.animate([{transform:'translateX(7%) rotate(4deg)',opacity:.55},{transform:'none',opacity:1}],{duration:310,easing:'ease-out'})
-  }
   last=-1;draw()
  }
  addEventListener('flavorchange',switchPack)

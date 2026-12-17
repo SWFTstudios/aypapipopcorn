@@ -137,3 +137,49 @@ html:not(.flying) .purchase{position:static;color:var(--cream)}
 .frame .billboard{top:12%;width:min(89vw,76svh)}
 @media(max-aspect-ratio:4/5){.frame .billboard{top:14%;width:94vw}}
 @media(max-height:540px){.frame .purchase{top:26svh}.frame .shop{top:42%}.frame .skip{bottom:12%}}
+#basket,#added{position:fixed;z-index:12;right:16px;top:clamp(76px,12vh,110px);border-radius:20px;background:var(--cream);color:var(--ink);border:2px solid;box-shadow:4px 5px var(--ink)}
+#basket{width:min(305px,calc(100vw - 32px));padding:20px;max-height:74svh;overflow:auto;overscroll-behavior:contain;text-align:left}
+#basket h3{font-size:1.45rem;margin:6px 0}
+#basket .line{padding:11px 0;gap:4px}
+#basket .line span{width:100%;font-size:1rem}
+#basket .note{font-size:.875rem;margin:8px 0 14px}
+#summary{margin:12px 0}
+#closeCart{position:absolute;top:8px;right:8px;font-size:1.7rem;padding:4px 10px;border:none;box-shadow:none;background:none}
+#added{padding:12px 18px;pointer-events:none;opacity:0;transform:translateX(110%);transition:opacity .18s,transform .3s;font-size:1rem}
+#added.show{opacity:1;transform:none}
+#play{position:absolute;left:50%;top:49%;width:min(33svh,56vw);height:44%;transform:translate(-50%,-50%);cursor:grab;background:none;border:none;box-shadow:none;touch-action:none;border-radius:12%;z-index:1}
+#play:active{cursor:grabbing}
+.playtools{position:absolute;left:50%;transform:translate(-50%,-50%);top:89%;white-space:nowrap;font-size:.9rem;z-index:3}
+#refill{background:var(--cream);color:var(--ink);padding:10px 22px}
+#gesture{display:inline-block}
+#gesture[hidden]{display:none}
+.frame .billboard{top:11.7%;width:min(82vw,66svh)}
+.frame .purchase{top:27svh}
+.frame .invite{bottom:2%;font-size:.83rem}
+.frame .mouse{height:23px;width:16px}
+.frame .skip{bottom:2%}
+.frame .shop{z-index:2}
+@media(max-width:720px){
+ #basket{top:auto;bottom:10px;right:10px;width:calc(100vw - 20px);max-height:31svh;padding:12px 16px}
+ #basket .line{display:grid;grid-template-columns:1fr auto auto;gap:9px}
+ #basket .line span{font-size:.9rem}
+ #basket .step button{width:30px;height:34px}
+ #added{right:10px;top:76px;font-size:.88rem;padding:9px 14px}
+ .frame .billboard{top:14%;width:min(92vw,66svh)}
+}
+@media(max-height:670px){.frame .invite{display:none}.playtools{top:94%}.frame .purchase{top:26svh}}
+@media(max-height:510px){.playtools{top:50%;left:23%}#gesture{display:none}#refill{padding:8px;font-size:.85rem}.frame .purchase{top:25svh}}
+@media(prefers-reduced-motion:reduce){#added{transition:none}}
+/* Keep the bag and the order controls reachable under the compact cart. */
+@media(max-width:720px){
+ #basket{top:10px;bottom:auto;max-height:24svh}
+ #basket .note{margin:4px 0}
+ #basket .line{padding:5px 0}
+ #basket .remove{font-size:.8rem}
+}
+@property --glow{syntax:"<color>";inherits:false;initial-value:#fa4921}
+@property --edge{syntax:"<color>";inherits:false;initial-value:#ac1015}
+.flying .frame[data-variant]{background:radial-gradient(ellipse at 48% 50%,var(--glow,#fa4921),var(--edge,#ac1015) 84%);transition:--glow .48s,--edge .48s}
+.frame[data-variant="1"]{--glow:#e55379;--edge:#a4174b}
+.frame[data-variant="2"]{--glow:#409f59;--edge:#00543f}
+@media(prefers-reduced-motion:reduce){.flying .frame[data-variant]{transition:none}}

@@ -16,10 +16,12 @@
 <div class="frame">
 <header><a class="logo" href="#" aria-label="Ay Papi home"></a>
 <nav><a href="#closeup">Up close</a><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
-<button id="cartOpen" aria-haspopup="dialog">Cart (<span id="count">0</span>)</button></header>
+<button id="cartOpen" aria-controls="basket" aria-expanded="false">Cart (<span id="count">0</span>)</button></header>
 
 <div class="billboard" aria-hidden="true"></div>
 <canvas id="flight" aria-hidden="true"></canvas>
+<button id="play" aria-label="Toss popcorn. Drag down to tip the bag or swipe sideways to change flavor." hidden></button>
+<div class="playtools" hidden><button id="refill" hidden>Refill bag</button><span id="gesture">Tap to toss · Drag down to pour</span></div>
 <div class="shop" role="region" aria-label="Choose a popcorn flavor">
 <button id="prev" aria-label="Previous flavor">‹</button>
 <div class="purchase"><div id="flavor" aria-live="polite"></div>
@@ -56,7 +58,8 @@
 </main>
 <footer><a class="logo" href="#" aria-label="Ay Papi home"></a><a href="#">Back to top</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
-<dialog id="basket" aria-labelledby="cartTitle"><form method="dialog"><button aria-label="Close cart">×</button></form><h3 id="cartTitle">Your cart</h3>
+<div id="added" role="status" aria-live="polite"></div>
+<aside hidden id="basket" aria-labelledby="cartTitle"><button id="closeCart" aria-label="Close cart">×</button><h3 id="cartTitle">Your cart</h3>
 <div id="items"></div><p id="summary" aria-live="polite"></p><p class="note">Saved on this device. Checkout isn’t available yet.</p>
-<button id="more">Keep shopping</button></dialog>
+<button id="more">Keep shopping</button></aside>
 </body></html>
