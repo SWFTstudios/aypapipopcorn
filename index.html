@@ -71,9 +71,22 @@
 <div class="fallback" aria-hidden="true"><i class="couch"></i><i class="lamp"></i></div>
 <img src="media/lifestyle.webp" srcset="media/lifestyle-1200.webp 1200w, media/lifestyle.webp 2400w" sizes="max(100vw, 178svh)" width="2400" height="1350" alt="A family on the living room floor watching a movie on the TV" loading="lazy" decoding="async" onerror="this.remove()">
 <div class="tv" data-quad="0,0 1,.11 .994,.898 .016,1"><div class="screen"><div class="about">
+<section class="pane" data-ch="1" aria-label="Channel 1, About">
 <h2 id="aboutTitle">About Ay Papi!</h2>
 <p>Our favorite part of movie night? Passing the bowl around, then fishing out the pieces with the most seasoning. That’s the idea behind Ay Papi! Popcorn. We’re dreaming up flavors that make every handful worth digging for.</p>
 <button class="quiz" inert>Find my flavor</button>
+</section>
+<section class="pane" data-ch="2" aria-label="Channel 2, Now playing" hidden>
+<h2>Now playing</h2>
+<div class="player"></div>
+</section>
+<section class="pane" data-ch="3" aria-label="Channel 3, Follow along" hidden>
+<h2>Follow along</h2>
+<ul class="socials"></ul>
+</section>
+<nav class="remote" aria-label="TV channels" inert>
+<button data-go="1" aria-pressed="true">1 About</button><button data-go="2" aria-pressed="false">2 Watch</button><button data-go="3" aria-pressed="false">3 Follow</button>
+</nav>
 </div></div></div>
 </div>
 <div class="movie-copy"><p>Movie night, sorted.</p><button id="enter">Step inside</button></div>
