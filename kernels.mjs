@@ -21,7 +21,7 @@ export function refill(batch,height){
 export function toss(batch,side){
  const r=batch.random
  const inside=batch.pieces.filter(p=>p.phase==='in'&&p.y<2.25).sort((a,b)=>b.y-a.y)
- for(const [i,p] of inside.slice(0,28).entries()){
+ for(const [i,p] of inside.slice(0,16).entries()){
   p.phase='launch'
   p.vy=Math.sqrt(2*16*Math.max(0,1.36-p.y))+3+r()*2
   p.vx=side*(1+r()*2);p.vz=r()*1.2;p.spin=(r()-.5)*20

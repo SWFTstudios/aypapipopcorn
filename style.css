@@ -147,12 +147,12 @@ html:not(.flying) .purchase{position:static;color:var(--cream)}
 #closeCart{position:absolute;top:8px;right:8px;font-size:1.7rem;padding:4px 10px;border:none;box-shadow:none;background:none}
 #added{padding:12px 18px;pointer-events:none;opacity:0;transform:translateX(110%);transition:opacity .18s,transform .3s;font-size:1rem}
 #added.show{opacity:1;transform:none}
-#play{position:absolute;left:50%;top:49%;width:min(33svh,56vw);height:44%;transform:translate(-50%,-50%);cursor:grab;background:none;border:none;box-shadow:none;touch-action:none;border-radius:12%;z-index:1}
+#play{position:absolute;left:50%;top:46%;width:min(33svh,58vw);height:48%;transform:translate(-50%,-50%);cursor:grab;background:none;border:none;box-shadow:none;touch-action:none;border-radius:12%;z-index:1}
 #play:active{cursor:grabbing}
 .playtools{position:absolute;left:50%;transform:translate(-50%,-50%);top:89%;white-space:nowrap;font-size:.9rem;z-index:3}
 #refill{background:var(--cream);color:var(--ink);padding:10px 22px}
 #gesture{display:inline-block}
-#gesture[hidden]{display:none}
+.frame [hidden],#basket[hidden]{display:none!important}
 .frame .billboard{top:11.7%;width:min(82vw,66svh)}
 .frame .purchase{top:27svh}
 .frame .invite{bottom:2%;font-size:.83rem}
@@ -160,7 +160,7 @@ html:not(.flying) .purchase{position:static;color:var(--cream)}
 .frame .skip{bottom:2%}
 .frame .shop{z-index:2}
 @media(max-width:720px){
- #basket{top:auto;bottom:10px;right:10px;width:calc(100vw - 20px);max-height:31svh;padding:12px 16px}
+ #basket{top:10px;right:10px;width:calc(100vw - 20px);max-height:24svh;padding:12px 16px}
  #basket .line{display:grid;grid-template-columns:1fr auto auto;gap:9px}
  #basket .line span{font-size:.9rem}
  #basket .step button{width:30px;height:34px}
@@ -172,7 +172,7 @@ html:not(.flying) .purchase{position:static;color:var(--cream)}
 @media(prefers-reduced-motion:reduce){#added{transition:none}}
 /* Keep the bag and the order controls reachable under the compact cart. */
 @media(max-width:720px){
- #basket{top:10px;bottom:auto;max-height:24svh}
+
  #basket .note{margin:4px 0}
  #basket .line{padding:5px 0}
  #basket .remove{font-size:.8rem}
@@ -183,3 +183,12 @@ html:not(.flying) .purchase{position:static;color:var(--cream)}
 .frame[data-variant="1"]{--glow:#e55379;--edge:#a4174b}
 .frame[data-variant="2"]{--glow:#409f59;--edge:#00543f}
 @media(prefers-reduced-motion:reduce){.flying .frame[data-variant]{transition:none}}
+
+@media(min-width:721px) and (max-width:1100px), (min-width:721px) and (max-aspect-ratio:6/5){
+ #basket{max-height:24svh;top:12px;padding:12px 16px}
+}
+@media(min-width:1101px) and (min-aspect-ratio:6/5){
+ .frame:has(#cartOpen[aria-expanded="true"]) #next{right:max(342px,11vw)}
+}
+#closeCart{position:sticky;float:right;top:0;background:var(--cream)}
+@media(max-height:670px) and (min-height:511px){.playtools{top:93.5%}}

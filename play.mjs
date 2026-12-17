@@ -11,6 +11,7 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
  function fresh(){
   return seed.pieces.map(p=>({...p,phase:p.phase==='in'?'in':'gone',vx:0,vy:0,vz:0,spin:0}))
  }
+ const capacity=fresh().filter(p=>p.phase==='in').length
  const bags=maps.map((map,i)=>{
   const group=new T.Group(),shell=new T.Group()
   for(const skin of skins){
@@ -28,7 +29,7 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
   mesh.frustumCulled=false
   group.add(mesh,shell);world.add(group)
   return {mesh,shell,group,pieces:fresh(),queue:0,random:rand,tilt:0,spin:0,bounce:0,vy:0,
-   tip:0,hold:0,awake:0,empty:false,pouring:0}
+   tip:0,hold:0,awake:0,empty:false,pouring:0,left:capacity}
  })
  let pos=chosen,goal=chosen,speed=0,t=0,drag=null,raf=0,last=0,carry=0
  const offset=i=>i-pos-3*Math.round((i-pos)/3)
@@ -39,6 +40,8 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
   const bag=bags[chosen]
   more.hidden=!bag.empty||bag.hold>0||Math.abs(bag.tilt)>.2
   hint.hidden=!more.hidden||bag.pouring>0
+  const cue=bag.left<capacity*.84&&bag.left>0?Math.ceil(100*bag.left/capacity)+'% left · Drag down to pour':'Tap to toss · Drag down to pour'
+  if(hint.textContent!==cue)hint.textContent=cue
   const fade=1-s(t,.13,.212),blend=1-s(t,.048,.11)
   bags.forEach((b,i)=>{
    const {mesh,group,shell}=b
@@ -73,6 +76,7 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
    if(Math.abs(goal-pos)<.0005&&Math.abs(speed)<.01){pos=goal;speed=0}
   }
   bags.forEach((b,i)=>{
+   if(drag?.axis==='y'&&drag.i===i)b.awake=Math.max(1,b.awake)
    if(b.awake<=0)return
    b.awake-=dt
    b.pouring=Math.max(0,b.pouring-dt)
@@ -87,7 +91,8 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
    const ax=b.pouring?0:clamp(-accel*.38,-6,6)
    const tilt=pack.rotation.z+b.tilt+offset(i)*.23
    advance(b,tilt,ax,clamp(ay,-14,14))
-   b.empty=!b.queue&&!b.pieces.some(p=>p.phase==='in'||p.phase==='launch')
+   b.left=b.pieces.reduce((sum,p)=>sum+Number(p.phase==='in'||p.phase==='launch'),0)
+   b.empty=!b.queue&&!b.left
    if(b.awake<=0)b.bounce=b.tilt=b.vy=b.spin=0
   })
  }
@@ -154,7 +159,7 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
   }else if(d.bag&&!cancel&&!b.pouring&&y>frame.clientHeight*.13){
    if(motion.matches){
     for(const p of b.pieces)p.phase='gone'
-    b.empty=true
+    b.empty=true;b.left=0
    }else{b.tip=2.98;b.hold=1.13}
   }else if(!b.hold){
    b.tip=0
@@ -171,7 +176,7 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
   if(motion.matches||t>=.048){pos=goal;speed=0}
   else{
    speed=clamp(speed,-2.5,2.5)
-   for(const b of bags)wake(b)
+   bags.forEach((b,i)=>{if(i===chosen||Math.abs(offset(i))<.98)wake(b,1.45)})
   }
  })
  frame.dataset.playable='1'

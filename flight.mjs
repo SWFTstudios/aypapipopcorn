@@ -74,13 +74,13 @@ export function fly({T,pouch,gold,small,big,corn,rand,maps}){
   if(last===t)return
   last=t
   const aspect=camera.aspect
-  const start=Math.max(8.54,4.72/aspect)
+  const start=Math.max(9.12,4.72/aspect)
   const rise=s(t,0,.33),dive=s(t,.27,.515),finish=s(t,.855,.993)
-  const angle=lerp(.09,Math.PI/2,rise)
+  const angle=lerp(.245,Math.PI/2,rise)
   const opening=1
   pack.visible=t>=.115
   const travel=T.MathUtils.clamp((t-.515)/.43,0,1)
-  const target=lerp(.046,1.32,rise)
+  const target=lerp(.004,1.32,rise)
   const distance=lerp(lerp(start,Math.max(2.85,1.83/aspect),rise),.63,dive)
   const bend=s(t,.43,.54)
   camera.fov=42+39*s(t,.28,.55)
