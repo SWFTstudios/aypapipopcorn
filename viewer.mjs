@@ -1,8 +1,7 @@
 import {fly} from './flight.mjs'
 import * as T from './three.module.js'
 const canvas=document.querySelector('.studio canvas')
-const choices=[...document.querySelectorAll('.choices button')]
-const controls=[...document.querySelectorAll('.zoom button')]
+const choices=[],controls=[]
 const lite=!!(navigator.connection?.saveData||/(^|-)(2g|3g)$/.test(navigator.connection?.effectiveType||'')||navigator.deviceMemory<=4||matchMedia('(max-width:700px)').matches)
 async function init(){
  const models=await (await fetch('snack.json')).json()
@@ -40,7 +39,7 @@ async function init(){
   el.width=w*q;el.height=h*q
   const ctx=el.getContext('2d')
   ctx.scale(q,q)
-  ctx.fillStyle=bag?['#ffb715','#ff90ac','#88cd38'][variant]:'#fff4cf'
+  ctx.fillStyle=bag?['#ffb715','#ff90ac','#88cd38','#2a1646'][variant]:'#fff4cf'
   ctx.fillRect(0,0,w,h)
   ctx.fillStyle='#e22913'
   if(!bag){
@@ -50,7 +49,7 @@ async function init(){
     ctx.beginPath()
     ctx.moveTo(w/2,h*.56)
     ctx.arc(w/2,h*.56,1600,j*.20944,j*.20944+.098)
-    ctx.fillStyle=['#ffce3c','#ffc3ce','#c3ee63'][variant];ctx.fill()
+    ctx.fillStyle=['#ffce3c','#ffc3ce','#c3ee63','#3a2262'][variant];ctx.fill()
    }
    ctx.fillStyle='#d82c16'
    ctx.fillRect(0,0,w,110);ctx.fillRect(0,h-110,w,110)
@@ -74,12 +73,16 @@ async function init(){
     ctx.fillStyle='#fff6d7';ctx.fill();ctx.lineWidth=20;ctx.strokeStyle='#231810';ctx.stroke()
    }
    lettering('AY PAPI!',bag?-650:-247,bag?1170:928,bag?316:255,'#d72b16')
-   lettering('POPCORN',bag?-313:28,bag?1150:860,bag?234:180,'#221610')
+   lettering('POPCORN',bag?-313:28,bag?1150:860,bag?234:180,variant===3?'#fff6d7':'#221610')
    if(bag){
-    ctx.drawImage(image,-390,-67,780,679)
+    if(variant===3){
+     ctx.beginPath();ctx.arc(0,255,330,0,Math.PI*2);ctx.fillStyle='#ffc52a';ctx.fill();ctx.lineWidth=18;ctx.strokeStyle='#231813';ctx.stroke()
+     ctx.fillStyle='#231813';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 520px Arial Black,Impact,Arial'
+     ctx.fillText('?',0,275);ctx.textBaseline='alphabetic'
+    }else ctx.drawImage(image,-390,-67,780,679)
     ctx.fillStyle='#231813';ctx.fillRect(-564,609,1128,162)
     ctx.fillStyle='#fff6db';ctx.textAlign='center';ctx.font='900 105px Arial'
-    ctx.fillText(flavors[variant][0].toUpperCase(),0,725,1050)
+    ctx.fillText((variant===3?'SECRET FLAVOR':flavors[variant][0].toUpperCase()),0,725,1050)
    }
    ctx.restore()
   }
@@ -94,20 +97,14 @@ async function init(){
  const tub=new T.Group(),bag=new T.Group(),pop=new T.Group()
  const paper={color:0xffedc5,roughness:.6}
  const bucket=mesh(tub,geometry('Tub'),{color:0xfff4cf,roughness:.52,side:T.DoubleSide})
- // The bucket is only in the close-up section, so build its large texture when that section nears the screen.
- new IntersectionObserver((entries,watch)=>{
-  if(!entries.some(e=>e.isIntersecting))return
-  watch.disconnect()
-  bucket.material.map=texture(false);bucket.material.color.set(0xffffff);bucket.material.needsUpdate=true;render()
- },{rootMargin:'600px'}).observe(document.querySelector('#closeup'))
  for(const [height,radius] of [[.82,1.09],[-1.18,.85]]){
   const lip=mesh(tub,new T.TorusGeometry(radius,.033,12,100),paper)
   lip.rotation.x=Math.PI/2;lip.position.y=height
   const lid=mesh(tub,new T.CircleGeometry(radius,100),{color:height>0?0x985025:0xffebbd,side:T.DoubleSide})
   lid.rotation.x=Math.PI/2;lid.position.y=height>0?.77:height
  }
- const pouch=geometry('Pouch'),maps=flavors.map((_,i)=>texture(true,i)),gold=maps[0]
- for(const direction of [0,Math.PI])mesh(bag,pouch,{map:gold,side:T.DoubleSide,roughness:.31,metalness:.14}).rotation.y=direction
+ const pouch=geometry('Pouch'),maps=flavors.map((_,i)=>texture(true,i)),gold=maps[0],mystery=texture(true,3)
+ for(const direction of [0,Math.PI])mesh(bag,pouch,{map:mystery,side:T.DoubleSide,roughness:.31,metalness:.14}).rotation.y=direction
  const dust=document.createElement('canvas');dust.width=dust.height=512
  const dc=dust.getContext('2d'),noise=dc.createImageData(512,512)
  let seed=407
@@ -150,17 +147,13 @@ async function init(){
  }
  function select(i){
   active=i
-  objects.forEach((obj,j)=>{obj.visible=i===j;choices[j].setAttribute('aria-pressed',String(i===j))})
+  objects.forEach((obj,j)=>{obj.visible=i===j;choices[j]?.setAttribute('aria-pressed',String(i===j))})
   pivot.rotation.set([.23,.35,.08][i],[.01,-.72,-.25][i],[-.12,0,.09][i],'YXZ')
   pivot.position.y=i===0?-.09:0
   camera.zoom=1;camera.updateProjectionMatrix();render()
  }
  function zoom(factor){camera.zoom=T.MathUtils.clamp(camera.zoom*factor,.75,3.4);camera.updateProjectionMatrix();render()}
  function spin(x,y){pivot.rotation.y+=x;pivot.rotation.x=T.MathUtils.clamp(pivot.rotation.x+y,-1.46,1.46);render()}
- choices.forEach((b,i)=>b.onclick=()=>select(i))
- controls[0].onclick=()=>zoom(1.25)
- controls[1].onclick=()=>zoom(.8)
- controls[2].onclick=()=>select(active)
  const touches=new Map()
  const distance=()=>{const [a,b]=touches.values();return a.distanceTo(b)}
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,new T.Vector2(e.clientX,e.clientY))}
@@ -179,15 +172,9 @@ async function init(){
   if(Object.hasOwn(actions,e.key)){e.preventDefault();actions[e.key]()}
  }
  canvas.ondblclick=()=>zoom(camera.zoom>1?1/camera.zoom:2)
- resize();select(0)
- function updateBag(){
-  bag.children.forEach(m=>m.material.map=maps[chosen])
-  render()
- }
- updateBag()
- addEventListener('flavorchange',updateBag)
+ resize();select(2)
  new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(()=>fly({T,pouch,gold,small,big,corn,rand,maps}))
  document.querySelector('.studio img').hidden=true
- document.querySelectorAll('aside [hidden]').forEach(el=>{if(el.tagName!=='IMG')el.hidden=false})
+ canvas.hidden=false
 }
 init().catch(e=>console.warn('3D preview unavailable',e))

@@ -15,6 +15,7 @@
 </head>
 <body>
 <main>
+<h1 class="sr" aria-label="Ay Papi! Popcorn"></h1>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="d-kernel" viewBox="0 0 200 200"><circle cx="100" cy="112" r="34"/><circle cx="68" cy="92" r="26"/><circle cx="132" cy="90" r="28"/><circle cx="100" cy="64" r="26"/><circle cx="62" cy="126" r="20"/><circle cx="140" cy="128" r="20"/></symbol>
 <symbol id="d-butter" viewBox="0 0 200 200"><path d="M36 88L116 66L170 94L90 118Z M36 88V132L90 160V118 M90 160L170 130V94"/><path d="M58 100l30-8M100 110l30-8"/></symbol>
@@ -28,7 +29,7 @@
 <div class="journey">
 <div class="frame">
 <header><a class="logo" href="#" aria-label="Ay Papi home"></a>
-<nav><a href="#closeup">Up close</a><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
+<nav><a href="#secret">Secret flavor</a><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
 <button id="cartOpen" aria-controls="basket" aria-expanded="false">Cart (<span id="count">0</span>)</button></header>
 
 <div class="doodles" aria-hidden="true">
@@ -64,19 +65,30 @@
 <p>Three flavor ideas we’re playing with. Which one’s yours?</p>
 <div id="lineup"></div>
 </section>
-<section class="hero" id="closeup">
-<div><h1 aria-label="Ay Papi! Popcorn"></h1>
-<p>Spin the bucket, turn the bag around, or get a closer look at a single kernel.</p>
-<button class="quiz">Find my flavor</button></div>
-<aside aria-label="3D popcorn viewer">
+<section class="secret" id="secret" aria-labelledby="secretTitle">
+<div class="secret-art" aria-hidden="true"><svg class="m s1"><use href="#d-kernel"/></svg><svg class="m s2"><use href="#d-spark"/></svg><svg class="m s3"><use href="#d-lime"/></svg><svg class="m s4"><use href="#d-churro"/></svg><svg class="m s5"><use href="#d-spark"/></svg></div>
+<aside class="secret-bag" aria-label="The mystery bag">
 <div class="studio">
-<img src="papi.svg" alt="A smiling red striped popcorn bucket in shades and yellow sneakers" width="620" height="540">
-<canvas hidden tabindex="0" aria-label="3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom."></canvas>
-<div class="zoom" hidden><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset view">↺</button></div>
+<img src="media/mystery-bag.webp" alt="An Ay Papi popcorn bag with a big question mark and the words Secret Flavor" width="900" height="1100">
+<canvas hidden tabindex="0" aria-label="3D mystery bag. Drag or use arrow keys to spin it."></canvas>
 </div>
-<div class="choices" hidden><button aria-pressed="true">Bucket</button><button aria-pressed="false">Kernel</button><button aria-pressed="false">Bag</button></div>
-<div class="hint" hidden>Drag to spin · Pinch to zoom</div>
+<p class="hint">Drag to spin the mystery bag</p>
 </aside>
+<div class="secret-copy">
+<p class="eyebrow">Secret flavor · Not on the menu</p>
+<h2 id="secretTitle">Help us cook up the next flavor</h2>
+<p class="lede">There’s a bag nobody’s tasted yet, and you decide what’s inside. Invent the combo, post it, and if it wins it joins our next line-up.</p>
+<ol class="steps"><li><b>Invent it</b><span>Sweet, salty, spicy. Mix anything.</span></li><li><b>Post it</b><span>Tag us and use <em class="tag">#AyPapiSecret</em>.</span></li><li><b>Win it</b><span>The winner gets featured in our next line-up.</span></li></ol>
+<form class="suggest" aria-labelledby="boxTitle">
+<h3 id="boxTitle">The suggestion box</h3>
+<label>Flavor name<input name="name" required maxlength="40" placeholder="Hot Honey Pretzel Crunch"></label>
+<label>What’s in it?<textarea name="combo" required maxlength="200" rows="3" placeholder="Honey butter, chile flake, a little sea salt"></textarea></label>
+<label>Your handle<input name="handle" maxlength="30" placeholder="@yourhandle"></label>
+<button type="submit">Get my post caption</button>
+<div class="caption" hidden aria-live="polite"><p class="cap-text"></p><button type="button" class="copy">Copy caption</button><p class="cap-note"></p></div>
+</form>
+<div class="follow"><p>Follow along for the reveal</p><ul class="socials"></ul></div>
+</div>
 </section>
 
 <!-- Lifestyle photo: media/lifestyle.webp (16:9, 2400x1350) plus media/lifestyle-1200.webp for phones.
@@ -110,7 +122,7 @@
 </div>
 </section>
 </main>
-<nav class="rail" aria-label="Page sections"><a href="#top" data-s="top">Shop</a><a href="#flavors" data-s="flavors">Flavors</a><a href="#closeup" data-s="closeup">Up close</a><a href="#about" data-s="about">About</a></nav>
+<nav class="rail" aria-label="Page sections"><a href="#top" data-s="top">Shop</a><a href="#flavors" data-s="flavors">Flavors</a><a href="#secret" data-s="secret">Secret</a><a href="#about" data-s="about">About</a></nav>
 <footer><a class="logo" href="#" aria-label="Ay Papi home"></a><a href="#">Back to top</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
 <div id="added" role="status" aria-live="polite"></div>
