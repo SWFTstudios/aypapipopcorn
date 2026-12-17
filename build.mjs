@@ -22,3 +22,9 @@ for(const filename of ['index.html','viewer.mjs','flight.mjs','play.mjs']){
  const source=readFileSync(file,'utf8')
  writeFileSync(file,source.replace(/(kernels\.mjs|play\.mjs|flight\.mjs|viewer\.mjs|app\.js|style\.css|snack\.json|three\.module\.js)(?=['"])/g,'$1?v='+version))
 }
+// three.module.js imports three.core.js without a version, so stamp it too.
+const three=readFileSync('dist/three.module.js','utf8')
+writeFileSync('dist/three.module.js',three.replace(/(['"]\.\/three\.core\.js)(['"])/g,'$1?v='+version+'$2'))
+// Versioned files never change under the same URL, so browsers can keep them for a year.
+const keep='  Cache-Control: public, max-age=31536000, immutable\n'
+writeFileSync('dist/_headers','/*.mjs\n'+keep+'/*.js\n'+keep+'/*.css\n'+keep+'/snack.json\n'+keep)

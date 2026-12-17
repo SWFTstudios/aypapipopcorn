@@ -3,6 +3,7 @@ import * as T from './three.module.js'
 const canvas=document.querySelector('.studio canvas')
 const choices=[...document.querySelectorAll('.choices button')]
 const controls=[...document.querySelectorAll('.zoom button')]
+const lite=!!(navigator.connection?.saveData||/(^|-)(2g|3g)$/.test(navigator.connection?.effectiveType||'')||navigator.deviceMemory<=4||matchMedia('(max-width:700px)').matches)
 async function init(){
  const models=await (await fetch('snack.json')).json()
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
@@ -34,7 +35,11 @@ async function init(){
  await image.decode()
  function texture(bag,variant=0){
   const el=document.createElement('canvas'),w=el.width=bag?1536:4096,h=el.height=bag?2048:1400
+  // Draw smaller artwork on phones, low-memory devices and Data Saver so the hero appears sooner.
+  const q=lite?.5:1
+  el.width=w*q;el.height=h*q
   const ctx=el.getContext('2d')
+  ctx.scale(q,q)
   ctx.fillStyle=bag?['#ffb715','#ff90ac','#88cd38'][variant]:'#fff4cf'
   ctx.fillRect(0,0,w,h)
   ctx.fillStyle='#e22913'
@@ -88,7 +93,13 @@ async function init(){
  }
  const tub=new T.Group(),bag=new T.Group(),pop=new T.Group()
  const paper={color:0xffedc5,roughness:.6}
- mesh(tub,geometry('Tub'),{map:texture(false),roughness:.52,side:T.DoubleSide})
+ const bucket=mesh(tub,geometry('Tub'),{color:0xfff4cf,roughness:.52,side:T.DoubleSide})
+ // The bucket is only in the close-up section, so build its large texture when that section nears the screen.
+ new IntersectionObserver((entries,watch)=>{
+  if(!entries.some(e=>e.isIntersecting))return
+  watch.disconnect()
+  bucket.material.map=texture(false);bucket.material.color.set(0xffffff);bucket.material.needsUpdate=true;render()
+ },{rootMargin:'600px'}).observe(document.querySelector('#closeup'))
  for(const [height,radius] of [[.82,1.09],[-1.18,.85]]){
   const lip=mesh(tub,new T.TorusGeometry(radius,.033,12,100),paper)
   lip.rotation.x=Math.PI/2;lip.position.y=height
