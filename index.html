@@ -8,6 +8,7 @@
 <link rel="icon" href="papi.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
+<script type="module" src="viewer.mjs"></script>
 </head>
 <body>
 <header><a class="logo" href="#" aria-label="Ay Papi home"></a>
@@ -18,7 +19,15 @@
 <div><h1 aria-label="Ay Papi! Popcorn"></h1>
 <p>Sweet, salty, or a little spicy? There’s a crunch for every craving.</p>
 <a class="btn" href="#flavors">Explore flavors</a></div>
+<aside aria-label="3D popcorn viewer">
+<div class="studio">
 <img src="papi.svg" alt="A smiling red striped popcorn bucket in shades and yellow sneakers" width="620" height="540">
+<canvas hidden tabindex="0" aria-label="3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom."></canvas>
+<div class="zoom" hidden><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Reset view">↺</button></div>
+</div>
+<div class="choices" hidden><button aria-pressed="true">Bucket</button><button aria-pressed="false">Kernel</button><button aria-pressed="false">Bag</button></div>
+<div class="hint" hidden>Drag to spin · Pinch to zoom</div>
+</aside>
 </section>
 <section id="flavors">
 <svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15 Q10 -9 20 15T40 15T60 15T80 15T100 15T120 15T140 15T160 15T180 15T200 15V30H0Z"/></svg>
