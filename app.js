@@ -281,33 +281,19 @@ byId('buyPair').onclick=()=>{
  cart[a]++;cart[b]++;save()
  announce('✓  '+flavors[a][0]+' + '+flavors[b][0]+' added')
 }
-// What plays on the living-room TV. Fill these in to light up channels 2 and 3.
-// video: a YouTube id (loads only when played) or an mp4 path like 'media/reel.mp4'; poster is optional.
-// socials: add a url for each account and the tile appears on channel 3.
 const tvChannels={
- video:{youtube:'',mp4:'',poster:''},
  socials:[{name:'Instagram',url:'',handle:''},{name:'TikTok',url:'',handle:''},{name:'YouTube',url:'',handle:''}]
 }
-// Living-room section: tilt with the pointer, then fly into the TV to reveal About.
+// Map the film to the four inner corners of each photographed TV.
 {
- const room=document.querySelector('.room'),world=room.querySelector('.world'),tv=world.querySelector('.tv')
- const screen=tv.querySelector('.screen'),remote=tv.querySelector('.remote'),panes=[...tv.querySelectorAll('.pane')],enter=byId('enter'),leave=byId('leave'),quiz=tv.querySelector('.quiz')
+ const room=document.querySelector('.room'),world=room.querySelector('.world'),screen=room.querySelector('.screen')
+ const shots=[...world.querySelectorAll('img')],rooms=[...room.querySelectorAll('.rooms button')]
+ const controls=room.querySelector('.tv-ui'),copy=room.querySelector('.movie-copy')
+ const remote=room.querySelector('.remote'),enter=byId('enter'),leave=byId('leave')
  const calm=matchMedia('(prefers-reduced-motion: reduce)')
- let W=0,H=0,L=0,T=0,vw=0,vh=0,tx=0,ty=0,rx=0,ry=0,inside=false,frame=0
- const pct=name=>parseFloat(getComputedStyle(world).getPropertyValue(name))/100
- function layout(){
-  vw=room.clientWidth;vh=room.clientHeight
-  W=Math.max(vw,vh*16/9);H=W*9/16;L=(vw-W)/2;T=(vh-H)/2
-  if(vw/vh<1.35)L=Math.min(0,Math.max(vw-W,vw*.5-W*.3))
-  Object.assign(world.style,{width:W+'px',height:H+'px',left:L+'px',top:T+'px'})
-  paint()
- }
- // Map the flat screen onto the TV's real, angled corners, then square it up as we fly in.
- function quad(){
-  const pts=tv.dataset.quad.split(' ').map(p=>p.split(',').map(Number))
-  const w=tv.offsetWidth,h=tv.offsetHeight
-  if(!w||!h)return ''
-  const src=[[0,0],[w,0],[w,h],[0,h]],dst=pts.map(([x,y])=>[x*w,y*h])
+ let current=0,inside=false,trigger=enter
+ function quad(w,h,dst){
+  const src=[[0,0],[w,0],[w,h],[0,h]]
   const m=[],v=[]
   src.forEach(([x,y],i)=>{const [u,t]=dst[i];m.push([x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-t*x,-t*y]);v.push(u,t)})
   for(let i=0;i<8;i++){
@@ -318,70 +304,65 @@ const tvChannels={
   const [a,b,c,d,e,f,g,k]=v.map((x,i)=>x/m[i][i])
   return `matrix3d(${a},${d},0,${g},${b},${e},0,${k},0,0,1,0,${c},${f},0,1)`
  }
- function paint(){
-  frame=0
-  screen.style.transform=inside?'none':quad()
-  if(inside){
-   const x=pct('--tv-x')*W,y=pct('--tv-y')*H,w=pct('--tv-w')*W,h=pct('--tv-h')*H
-   const s=Math.min(vw/w,(vh-104)/h)*.96
-   const dx=vw/2-L-W/2-s*(x+w/2-W/2),dy=vh/2+18-T-H/2-s*(y+h/2-H/2)
-   world.style.transform=`translate3d(${dx}px,${dy}px,0) scale(${s})`
-  }else world.style.transform=`translate3d(${tx}px,${ty}px,0) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.06)`
+
+ function layout(){
+  const vw=room.clientWidth,vh=room.clientHeight
+  if(!vw||!vh)return
+  // Anchor to the upper left so a wide window never cuts off the TV.
+  const W=Math.max(vw,Math.min(vh*1672/941,vw*2.15)),H=W*941/1672
+  const unit=W/1672
+  const pts=shots[current].dataset.corners.split(' ').map(p=>p.split(',').map(v=>Number(v)*unit))
+  const cx=pts.reduce((s,p)=>s+p[0],0)/4,cy=pts.reduce((s,p)=>s+p[1],0)/4
+  const zoom=Math.min(2.2,vw/(pts[1][0]-pts[0][0]))
+  const w=Math.floor(Math.min(vw*.94,(vh-205)*16/9,1160)/16)*16,h=w*9/16
+  Object.assign(world.style,{width:W+'px',height:H+'px'})
+  world.style.transform=inside?'translate('+ (vw/2-cx*zoom)+'px,'+(vh/2-cy*zoom)+'px) scale('+zoom+')':'none'
+  // Screen is a sibling of the zooming photo so type stays sharp in close-up.
+  const x=(vw-w)/2,y=(vh-h-62)/2
+  Object.assign(screen.style,{width:w+'px',height:h+'px',transform:inside?'translate('+x+'px,'+y+'px)':quad(w,h,pts)})
  }
- const queue=()=>{if(!frame)frame=requestAnimationFrame(paint)}
  room.addEventListener('pointermove',e=>{
   if(inside||calm.matches||e.pointerType==='touch')return
-  const r=room.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5
-  tx=-nx*vw*.025;ty=-ny*vh*.025;ry=nx*3;rx=-ny*2.4
-  room.classList.add('moving');queue()
+  const box=room.getBoundingClientRect()
+  room.style.setProperty('--drift-x',(.5-(e.clientX-box.left)/box.width)*.7+'%')
+  room.style.setProperty('--drift-y',(.5-(e.clientY-box.top)/box.height)*.9+'%')
  })
- function tune(n){
-  panes.forEach(p=>p.hidden=p.dataset.ch!==String(n))
-  remote.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===String(n))))
-  if(n!==2){const v=tv.querySelector('.player video');if(v)v.pause();const f=tv.querySelector('.player iframe');if(f)build()}
+ function tune(channel){
+  if(inside)room.closest('#about').scrollIntoView({block:'start',behavior:calm.matches?'instant':'smooth'})
+  screen.querySelectorAll('[data-ch]').forEach(p=>p.hidden=p.dataset.ch!==channel)
+  remote.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go===channel)))
+  room.querySelector('.transport').hidden=channel!=='film'
+  room.dispatchEvent(new CustomEvent('tune',{detail:{channel,inside}}))
  }
+ function go(on,channel='film',from=enter){
+  if(on)trigger=from
+  inside=on;room.classList.toggle('in',on)
+  controls.hidden=!on;copy.inert=on
+  layout();tune(channel)
+  ;(on?leave:trigger).focus({preventScroll:true})
+ }
+ rooms.forEach((button,i)=>button.onclick=()=>{
+  if(i===current)return
+  current=i
+  room.closest("#about").scrollIntoView({block:"start",behavior:"instant"})
+  shots.forEach((shot,j)=>{shot.hidden=i!==j;rooms[j].setAttribute('aria-pressed',String(i===j))})
+  room.classList.add('cut');layout()
+  if(!calm.matches)world.animate([{opacity:.6},{opacity:1}],{duration:360})
+  requestAnimationFrame(()=>requestAnimationFrame(()=>room.classList.remove('cut')))
+ })
  remote.onclick=e=>{const b=e.target.closest('[data-go]');if(b)tune(b.dataset.go)}
- function build(){
-  const box=tv.querySelector('.player'),{youtube,mp4,poster}=tvChannels.video
-  if(mp4){box.innerHTML='<video controls playsinline preload="none" '+(poster?'poster="'+poster+'" ':'')+'src="'+mp4+'"></video>'}
-  else if(youtube){
-   box.innerHTML='<button class="play" aria-label="Play the video">▶ Play</button>'
-   box.firstChild.onclick=()=>{box.innerHTML='<iframe title="Ay Papi video" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(youtube)+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'}
-  }else box.innerHTML='<div class="nosignal" role="img" aria-label="No signal. A new reel is coming soon."><b>NO SIGNAL</b><span>New reel coming soon</span></div>'
- }
- build()
- const live=tvChannels.socials.filter(s=>s.url)
- tv.querySelector('.socials').innerHTML=live.length?live.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener">${s.name}<small>${s.handle||''}</small></a></li>`).join(''):'<li class="soon">Handles coming soon</li>'
- if(!tvChannels.video.mp4&&!tvChannels.video.youtube){
-  remote.children[1].textContent='2 Pairings'
-  panes[1].setAttribute('aria-label','Channel 2, Movie pairings')
-  panes[1].querySelector('h2').textContent='Movie menu'
-  const player=tv.querySelector('.player')
-  player.className='movie-menu'
-  player.replaceChildren()
-  ;['Thriller','Rom-com','Action'].forEach((genre,i)=>{
-   const b=document.createElement('button')
-   b.textContent=genre+'  ·  '+recipes[i][3]+' ↗'
-   b.onclick=()=>{mix(i);go(false);location.hash='mix'}
-   player.append(b)
-  })
- }
- if(!live.length){
-  remote.children[2].textContent='3 Create'
-  panes[2].setAttribute('aria-label','Channel 3, Secret flavor')
-  panes[2].innerHTML='<h2>Plot twist.</h2><p>You get to name the next bag. What would you put in it?</p><button class="quiz">Create a flavor ↗</button>'
-  panes[2].querySelector('button').onclick=()=>{go(false);location.hash='secret'}
- }
- function go(on){
-  if(on)room.closest('#about').scrollIntoView({block:'start',behavior:calm.matches?'instant':'smooth'})
-  inside=on;enter.inert=on;room.classList.remove('moving');room.classList.toggle('in',on)
-  leave.hidden=!on;quiz.inert=remote.inert=!on;if(!on)tune(1)
-  if(on)setTimeout(()=>{if(inside)leave.focus({preventScroll:true})},calm.matches?0:1500);else{tx=ty=rx=ry=0;enter.focus({preventScroll:true})}
-  paint()
- }
- enter.onclick=()=>go(true);leave.onclick=()=>go(false)
+ ;['Thriller','Rom-com','Action'].forEach((genre,i)=>{
+  const b=document.createElement('button')
+  b.textContent=genre+'  ·  '+recipes[i][3]+' ↗'
+  b.onclick=()=>{mix(i);go(false);location.hash='mix'}
+  screen.querySelector('.movie-menu').append(b)
+ })
+ byId('tvCreate').onclick=()=>{go(false);location.hash='secret'}
+ enter.onclick=()=>go(true)
+ byId('story').onclick=e=>go(true,'about',e.currentTarget)
+ leave.onclick=()=>go(false)
  room.addEventListener('click',e=>{if(!inside&&!e.target.closest('button'))go(true)})
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inside&&basket.hidden)go(false)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inside&&basket.hidden&&!document.querySelector('dialog[open]'))go(false)})
  new ResizeObserver(layout).observe(room);layout()
 }
 restore();refresh();display()
