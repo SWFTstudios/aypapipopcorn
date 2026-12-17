@@ -2,8 +2,8 @@ import {readFileSync,writeFileSync,copyFileSync,mkdirSync,readdirSync} from 'nod
 import {gunzipSync} from 'node:zlib'
 import {execFileSync} from 'node:child_process'
 mkdirSync('dist/media',{recursive:true})
-for(const name of ['app.js','viewer.mjs','flight.mjs','kernels.mjs','play.mjs'])execFileSync(process.execPath,['--check',name])
-for(const file of ['index.html','style.css','app.js','papi.svg','viewer.mjs','flight.mjs','kernels.mjs','play.mjs'])copyFileSync(file,'dist/'+file)
+for(const name of ['app.js','balcony.js','viewer.mjs','flight.mjs','kernels.mjs','play.mjs'])execFileSync(process.execPath,['--check',name])
+for(const file of ['index.html','style.css','app.js','balcony.js','papi.svg','viewer.mjs','flight.mjs','kernels.mjs','play.mjs'])copyFileSync(file,'dist/'+file)
 for(const f of readdirSync('media'))copyFileSync('media/'+f,'dist/media/'+f)
 const data=gunzipSync(readFileSync('snack.json.gz'))
 const models=JSON.parse(data)
@@ -19,7 +19,7 @@ copyFileSync('node_modules/three/LICENSE','dist/three-license.txt')
 // Publish a matching set of modules and styles for each release.
 const version=process.env.WORKERS_CI_COMMIT_SHA?.slice(0,12)||Date.now().toString(36)
 // Use release-specific paths so stale edge assets cannot replace today's storefront.
-const assets=['app.js','viewer.mjs','flight.mjs','play.mjs','kernels.mjs','style.css','three.module.js','three.core.js']
+const assets=['app.js','balcony.js','viewer.mjs','flight.mjs','play.mjs','kernels.mjs','style.css','three.module.js','three.core.js']
 const stamp=file=>file.replace(/(\.[^.]+)$/,'.'+version+'$1')
 for(const name of ['index.html',...assets]){
  let source=readFileSync('dist/'+name,'utf8')

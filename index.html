@@ -11,6 +11,7 @@
 <link rel="modulepreload" href="flight.mjs">
 <link rel="preload" href="snack.json" as="fetch" crossorigin>
 <script defer src="app.js"></script>
+<script defer src="balcony.js"></script>
 <script type="module" src="viewer.mjs"></script>
 </head>
 <body id="top">
@@ -29,7 +30,7 @@
 <div class="journey">
 <div class="frame">
 <header><a class="logo" href="#" aria-label="Ay Papi home"></a>
-<nav><a href="#flavors">Flavors</a><a href="#mix">Mix Bar</a><a href="#secret">Secret flavor</a><a href="#about">Our story</a></nav>
+<nav><a href="#flavors">Flavors</a><a href="#mix">Mix Bar</a><a href="#secret">Secret flavor</a><a href="#about">Our story</a><button class="replay-film" type="button" aria-label="Play intro"><span aria-hidden="true">▶</span> Play intro</button></nav>
 <button id="openMenu" aria-controls="mobileLinks" aria-expanded="false">Menu</button>
 <div id="mobileLinks" hidden></div>
 <button id="cartOpen" aria-controls="basket" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7H20L21 22H3Z M8 10V6A4 4 0 0 1 16 6V10"/></svg> Cart (<span id="count">0</span>)</button></header>
@@ -143,10 +144,21 @@
 </section>
 </main>
 <nav class="rail" aria-label="Page sections"><a href="#top" data-s="top">Shop</a><a href="#flavors" data-s="flavors">Flavors</a><a href="#mix" data-s="mix">Mix Bar</a><a href="#secret" data-s="secret">Secret</a><a href="#about" data-s="about">About</a></nav>
-<footer><a class="logo" href="#top" aria-label="Ay Papi home"></a><nav><a href="#flavors">Shop popcorn</a><a href="#mix">Mix Bar</a><a href="#secret">Create a flavor</a></nav><a href="#top">Back to top ↑</a></footer>
+<footer><a class="logo" href="#top" aria-label="Ay Papi home"></a><nav><a href="#flavors">Shop popcorn</a><a href="#mix">Mix Bar</a><a href="#secret">Create a flavor</a><button class="replay-film" type="button" aria-label="Play intro"><span aria-hidden="true">▶</span> Play intro</button></nav><a href="#top">Back to top ↑</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
 <div id="added" role="status" aria-live="polite"></div>
 <aside hidden id="basket" aria-labelledby="cartTitle"><button id="closeCart" aria-label="Close cart">×</button><h3 id="cartTitle">Your cart</h3>
 <div id="items"></div><p id="summary" aria-live="polite"></p><p class="note">Saved on this device. Checkout isn’t available yet.</p>
 <button id="more">Keep shopping</button></aside>
+<dialog id="balcony" aria-label="Ay Papi! The balcony" aria-describedby="filmStory">
+ <p id="filmStory" class="sr">Two neighbors on the street hear a woman shout “¡Ay Papi!” from her balcony. They exchange a look. The curtains part. She’s enjoying a bag of Caramel Churro popcorn.</p>
+ <svg class="street" aria-hidden="true" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+ <div class="punch" aria-hidden="true"><b>It’s the <em>popcorn.</em></b></div>
+ <div class="film-controls">
+ <button type="button" class="sound" aria-pressed="false" title="Enable sound and replay from the start">Sound off</button>
+ <button type="button" class="pause-film">Pause</button>
+ <button type="button" class="skip-film" autofocus>Skip intro ↗</button>
+ </div>
+ <div class="film-time" aria-hidden="true"></div>
+</dialog>
 </body></html>

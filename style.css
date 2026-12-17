@@ -564,3 +564,29 @@ footer .logo{width:118px}
  footer nav a:first-child{display:inline}
 }
 @media(prefers-reduced-motion:reduce){.gallery .slides img{transition:none}}
+
+/* Balcony short */
+.replay-film,.frame header .replay-film{color:inherit;background:none;padding:0;line-height:1.4;letter-spacing:inherit;font-size:inherit;font-weight:inherit}
+.replay-film span{font-size:.74em;display:inline-block;margin-right:4px}
+.replay-film:hover{transform:none;text-decoration:underline}
+#mobileLinks .replay-film{width:100%;text-align:left;padding:12px 0}
+footer nav{align-items:center;flex-wrap:wrap}
+.at-movies,.at-movies body{overflow:hidden}
+#balcony{position:fixed;inset:0;isolation:isolate;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#2b1237;overflow:hidden;color:#fff3ce;touch-action:manipulation;--elapsed:0}
+#balcony::backdrop{background:transparent}
+#balcony .street{display:block;width:100%;height:100%;position:absolute;inset:0}
+#balcony .punch{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:clamp(88px,13dvh,166px);background:linear-gradient(transparent 58%,#210c2ce0 82%,#210c2c);pointer-events:none}
+#balcony .punch b{font:900 min(9vw,11dvh)/1.1 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.055em;text-shadow:0 .055em #912332;text-transform:uppercase}
+#balcony .punch em{font:italic 1.28em Georgia,serif;text-transform:none;letter-spacing:-.065em;color:#ffcb54}
+.film-controls{position:absolute;inset:auto 0 0;display:flex;gap:10px;align-items:center;padding:44px 4% max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#1a0b28ba)}
+#balcony button{padding:12px 20px;background:#25132dd9;color:#fff3ce;border:1px solid #fff3ce82;font-size:clamp(13px,1.1vw,16px);line-height:1.15;min-height:44px}
+#balcony .skip-film{margin-left:auto;background:#fff3ce;color:#28132b}
+#balcony button[aria-pressed="true"]{color:#ffcb54}
+#balcony button:focus-visible{outline-color:#ffbb45}
+.film-time{position:absolute;bottom:0;left:0;width:100%;height:4px;transform:scaleX(var(--elapsed));transform-origin:left;background:#ffbf41}
+@media(max-width:540px){
+ #balcony button{padding:10px 14px}
+ .film-controls{gap:6px}
+ footer nav .replay-film{width:100%;text-align:left}
+}
+@media(max-height:440px){.film-controls{padding:5px 3% 9px}#balcony .punch{padding-bottom:60px}}
