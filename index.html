@@ -11,14 +11,31 @@
 <script type="module" src="viewer.mjs"></script>
 </head>
 <body>
-<header><a class="logo" href="#" aria-label="Ay Papi home"></a>
-<nav><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
-<button class="quiz">Flavor quiz</button></header>
 <main>
-<section class="hero">
+<div class="journey">
+<div class="frame">
+<header><a class="logo" href="#" aria-label="Ay Papi home"></a>
+<nav><a href="#closeup">Up close</a><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
+<button class="quiz">Flavor quiz</button></header>
+
+<div class="billboard" aria-hidden="true"></div>
+<canvas id="flight" aria-hidden="true"></canvas>
+<div class="invite"><span class="mouse"></span>Scroll to dive in</div>
+<a href="#flavors" class="skip">Skip to flavors</a>
+<div class="outro" inert><h2>Pick your crunch.</h2><a class="btn" href="#flavors">Explore flavors</a></div>
+<div class="track"></div>
+</div>
+</div>
+<section id="flavors">
+<svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15 Q10 -9 20 15T40 15T60 15T80 15T100 15T120 15T140 15T160 15T180 15T200 15V30H0Z"/></svg>
+<h2>Meet the flavors</h2>
+<p>Three flavor ideas we’re playing with. Which one’s yours?</p>
+<div id="lineup"></div>
+</section>
+<section class="hero" id="closeup">
 <div><h1 aria-label="Ay Papi! Popcorn"></h1>
-<p>Sweet, salty, or a little spicy? There’s a crunch for every craving.</p>
-<a class="btn" href="#flavors">Explore flavors</a></div>
+<p>Spin the bucket, turn the bag around, or get a closer look at a single kernel.</p>
+<button class="quiz">Find my flavor</button></div>
 <aside aria-label="3D popcorn viewer">
 <div class="studio">
 <img src="papi.svg" alt="A smiling red striped popcorn bucket in shades and yellow sneakers" width="620" height="540">
@@ -28,12 +45,6 @@
 <div class="choices" hidden><button aria-pressed="true">Bucket</button><button aria-pressed="false">Kernel</button><button aria-pressed="false">Bag</button></div>
 <div class="hint" hidden>Drag to spin · Pinch to zoom</div>
 </aside>
-</section>
-<section id="flavors">
-<svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15 Q10 -9 20 15T40 15T60 15T80 15T100 15T120 15T140 15T160 15T180 15T200 15V30H0Z"/></svg>
-<h2>Meet the flavors</h2>
-<p>Three flavor ideas we’re playing with. Which one’s yours?</p>
-<div id="lineup"></div>
 </section>
 <section id="about"><h2>About Ay Papi!</h2><p>Our favorite part of movie night? Passing the bowl around, then fishing out the pieces with the most seasoning. That’s the idea behind Ay Papi! Popcorn. We’re dreaming up flavors that make every handful worth digging for.</p><button class="quiz">Find my flavor</button></section>
 </main>

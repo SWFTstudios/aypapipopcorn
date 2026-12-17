@@ -2,8 +2,8 @@ import {readFileSync,writeFileSync,copyFileSync,mkdirSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {execFileSync} from 'node:child_process'
 mkdirSync('dist',{recursive:true})
-for(const name of ['app.js','viewer.mjs'])execFileSync(process.execPath,['--check',name])
-for(const file of ['index.html','style.css','app.js','papi.svg','viewer.mjs'])copyFileSync(file,'dist/'+file)
+for(const name of ['app.js','viewer.mjs','flight.mjs'])execFileSync(process.execPath,['--check',name])
+for(const file of ['index.html','style.css','app.js','papi.svg','viewer.mjs','flight.mjs'])copyFileSync(file,'dist/'+file)
 const data=gunzipSync(readFileSync('snack.json.gz'))
 const models=JSON.parse(data)
 for(const name of ['Tub','Pouch','Pop','Small']){

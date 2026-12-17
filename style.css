@@ -62,3 +62,37 @@ header button{font-size:.9rem;padding:11px 14px}
 .choices button[aria-pressed=true]{background:#ffc52a;border-color:var(--ink);box-shadow:2px 2px}
 .hint{font-size:.875rem;margin-top:14px}
 @media(max-width:760px){.hero aside{width:100%;max-width:480px;margin-top:18px}.studio{aspect-ratio:1}.choices button{padding:10px 14px}.zoom button{width:36px;height:36px}}
+.journey{display:none}
+.flying .journey{display:block;height:510vh;height:510svh;background:#ba1512;color:var(--cream)}
+.frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 48% 50%,#fa4921,#d71f14 58%,#9e0c13)}
+.frame header{position:relative;z-index:4;border:0;width:91%;padding:clamp(14px,3vh,36px) 0;font-size:1rem}
+.frame .logo{color:inherit;width:clamp(92px,10vw,150px)}
+.frame nav{gap:clamp(15px,3vw,56px)}
+.frame .quiz{color:var(--ink)}
+.billboard{position:absolute;left:50%;top:15%;width:min(89vw,122svh);transform:translateX(-50%) rotate(-4deg) skew(-5deg);filter:drop-shadow(0 .7vh #921511)}
+.billboard svg{display:block;width:100%}
+#flight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.invite,.skip{position:absolute;bottom:4%;font-size:.91rem;font-weight:800;z-index:3}
+.invite{left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;white-space:nowrap}
+.mouse{border:2px solid;width:19px;height:29px;border-radius:14px;display:grid;justify-items:center}
+.mouse:after{content:'';width:3px;height:6px;background:currentColor;border-radius:4px;margin-top:5px;animation:roll 1.6s infinite}
+@keyframes roll{to{transform:translateY(10px);opacity:0}}
+.skip{right:4.5%;text-decoration:underline;text-underline-offset:4px}
+.track{height:5px;position:absolute;bottom:0;width:100%;background:#ffcc39;transform-origin:left;transform:scaleX(0)}
+.outro{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:32px;text-align:center;opacity:0}
+.outro h2{font-size:clamp(3.3rem,8.8vw,10rem);max-width:10em;transform:rotate(-5deg);line-height:.97;text-shadow:0 5px #9d1010}
+.outro .btn{background:#ffca32;color:var(--ink)}
+#flavors{z-index:1}
+.flying #flavors{padding-top:90px}
+.flying .wave{display:none}
+#about{border-top:2px solid;margin:0 6%}
+html:not(.flying) .journey{display:block}
+html:not(.flying) .frame{height:auto;background:var(--red)}
+html:not(.flying) .frame header{color:var(--cream)}
+html:not(.flying) .frame>:not(header){display:none}
+@media(max-aspect-ratio:4/5){.billboard{top:19%;width:93vw}.frame header{padding-top:26px}.frame nav a:not([href="#flavors"]){display:none}.invite{bottom:10%}.skip{right:50%;transform:translateX(50%);bottom:4%}}
+@media(max-height:500px){.frame header{padding:8px 0}.frame nav{display:none}.frame button{padding:9px 16px}.invite{left:5%;transform:none}}
+@media(prefers-reduced-motion:reduce){.mouse:after{animation:none}}
+.frame .skip{padding:8px 12px;border-radius:30px;background:#810b15a8}
+.frame header,.frame .skip,.invite,.track{transition:opacity .12s}
+@media(prefers-reduced-motion:reduce){.frame header,.frame .skip,.invite,.track{transition:none}}

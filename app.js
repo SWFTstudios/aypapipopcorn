@@ -54,3 +54,4 @@ function heat(i){
  show('How about heat?', 'Choose your finish.',[['Bring the spice',()=>result(2)],['Keep it mild',()=>result(i===1?1:0)],['Go back',start]])
 }
 document.querySelectorAll('.quiz').forEach(b=>b.onclick=start)
+document.querySelector('.billboard').innerHTML=word('AY PAPI!')

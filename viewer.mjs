@@ -1,3 +1,4 @@
+import {fly} from './flight.mjs'
 import * as T from './three.module.js'
 const canvas=document.querySelector('.studio canvas')
 const choices=[...document.querySelectorAll('.choices button')]
@@ -163,7 +164,7 @@ async function init(){
  }
  canvas.ondblclick=()=>zoom(camera.zoom>1?1/camera.zoom:2)
  resize();select(0)
- new ResizeObserver(resize).observe(canvas.parentElement)
+ new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(()=>fly({T,pouch,gold,small,big,corn,rand}))
  document.querySelector('.studio img').hidden=true
  document.querySelectorAll('aside [hidden]').forEach(el=>{if(el.tagName!=='IMG')el.hidden=false})
 }
