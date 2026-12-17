@@ -93,7 +93,11 @@ export function createPlay({T,world,camera,renderer,skins,floor,small,corn,rand,
    advance(b,tilt,ax,clamp(ay,-14,14))
    b.left=b.pieces.reduce((sum,p)=>sum+Number(p.phase==='in'||p.phase==='launch'),0)
    b.empty=!b.queue&&!b.left
-   if(b.awake<=0)b.bounce=b.tilt=b.vy=b.spin=0
+   // The mound can settle before the last spill has fallen below the viewport.
+   if(b.awake<=0){
+    b.bounce=b.tilt=b.vy=b.spin=0
+    if(b.pieces.some(p=>p.phase==='out'||p.phase==='launch'))b.awake=.16
+   }
   })
  }
  function tick(now){
