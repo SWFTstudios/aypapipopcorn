@@ -16,10 +16,16 @@
 <div class="frame">
 <header><a class="logo" href="#" aria-label="Ay Papi home"></a>
 <nav><a href="#closeup">Up close</a><a href="#flavors">Flavors</a><a href="#about">About us</a></nav>
-<button class="quiz">Flavor quiz</button></header>
+<button id="cartOpen" aria-haspopup="dialog">Cart (<span id="count">0</span>)</button></header>
 
 <div class="billboard" aria-hidden="true"></div>
 <canvas id="flight" aria-hidden="true"></canvas>
+<div class="shop" role="region" aria-label="Choose a popcorn flavor">
+<button id="prev" aria-label="Previous flavor">‹</button>
+<div class="purchase"><div id="flavor" aria-live="polite"></div>
+<div class="order"><div class="step"><button aria-label="Decrease bags">−</button><output>1</output><button aria-label="Increase bags">+</button></div><button id="add">Add to cart</button></div></div>
+<button id="next" aria-label="Next flavor">›</button>
+</div>
 <div class="invite"><span class="mouse"></span>Scroll to dive in</div>
 <a href="#flavors" class="skip">Skip to flavors</a>
 <div class="outro" inert><h2>Pick your crunch.</h2><a class="btn" href="#flavors">Explore flavors</a></div>
@@ -50,4 +56,7 @@
 </main>
 <footer><a class="logo" href="#" aria-label="Ay Papi home"></a><a href="#">Back to top</a></footer>
 <dialog aria-labelledby="question"><form method="dialog"><button aria-label="Close">×</button></form><div id="body"></div></dialog>
+<dialog id="basket" aria-labelledby="cartTitle"><form method="dialog"><button aria-label="Close cart">×</button></form><h3 id="cartTitle">Your cart</h3>
+<div id="items"></div><p id="summary" aria-live="polite"></p><p class="note">Saved on this device. Checkout isn’t available yet.</p>
+<button id="more">Keep shopping</button></dialog>
 </body></html>

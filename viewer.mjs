@@ -32,10 +32,10 @@ async function init(){
  const image=new Image()
  image.src='papi.svg'
  await image.decode()
- function texture(bag){
+ function texture(bag,variant=0){
   const el=document.createElement('canvas'),w=el.width=bag?1536:4096,h=el.height=bag?2048:1400
   const ctx=el.getContext('2d')
-  ctx.fillStyle=bag?'#ffb715':'#fff4cf'
+  ctx.fillStyle=bag?['#ffb715','#ff90ac','#88cd38'][variant]:'#fff4cf'
   ctx.fillRect(0,0,w,h)
   ctx.fillStyle='#e22913'
   if(!bag){
@@ -45,7 +45,7 @@ async function init(){
     ctx.beginPath()
     ctx.moveTo(w/2,h*.56)
     ctx.arc(w/2,h*.56,1600,j*.20944,j*.20944+.098)
-    ctx.fillStyle='#ffce3c';ctx.fill()
+    ctx.fillStyle=['#ffce3c','#ffc3ce','#c3ee63'][variant];ctx.fill()
    }
    ctx.fillStyle='#d82c16'
    ctx.fillRect(0,0,w,110);ctx.fillRect(0,h-110,w,110)
@@ -70,7 +70,12 @@ async function init(){
    }
    lettering('AY PAPI!',bag?-650:-247,bag?1170:928,bag?316:255,'#d72b16')
    lettering('POPCORN',bag?-313:28,bag?1150:860,bag?234:180,'#221610')
-   if(bag)ctx.drawImage(image,-470,-60,940,818)
+   if(bag){
+    ctx.drawImage(image,-390,-67,780,679)
+    ctx.fillStyle='#231813';ctx.fillRect(-564,609,1128,162)
+    ctx.fillStyle='#fff6db';ctx.textAlign='center';ctx.font='900 105px Arial'
+    ctx.fillText(flavors[variant][0].toUpperCase(),0,725,1050)
+   }
    ctx.restore()
   }
   const map=new T.CanvasTexture(el)
@@ -90,7 +95,7 @@ async function init(){
   const lid=mesh(tub,new T.CircleGeometry(radius,100),{color:height>0?0x985025:0xffebbd,side:T.DoubleSide})
   lid.rotation.x=Math.PI/2;lid.position.y=height>0?.77:height
  }
- const pouch=geometry('Pouch'),gold=texture(true)
+ const pouch=geometry('Pouch'),maps=flavors.map((_,i)=>texture(true,i)),gold=maps[0]
  for(const direction of [0,Math.PI])mesh(bag,pouch,{map:gold,side:T.DoubleSide,roughness:.31,metalness:.14}).rotation.y=direction
  const dust=document.createElement('canvas');dust.width=dust.height=512
  const dc=dust.getContext('2d'),noise=dc.createImageData(512,512)
@@ -164,7 +169,13 @@ async function init(){
  }
  canvas.ondblclick=()=>zoom(camera.zoom>1?1/camera.zoom:2)
  resize();select(0)
- new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(()=>fly({T,pouch,gold,small,big,corn,rand}))
+ function updateBag(){
+  bag.children.forEach(m=>m.material.map=maps[chosen])
+  render()
+ }
+ updateBag()
+ addEventListener('flavorchange',updateBag)
+ new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(()=>fly({T,pouch,gold,small,big,corn,rand,maps}))
  document.querySelector('.studio img').hidden=true
  document.querySelectorAll('aside [hidden]').forEach(el=>{if(el.tagName!=='IMG')el.hidden=false})
 }

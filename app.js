@@ -55,3 +55,92 @@ function heat(i){
 }
 document.querySelectorAll('.quiz').forEach(b=>b.onclick=start)
 document.querySelector('.billboard').innerHTML=word('AY PAPI!')
+
+const byId=id=>document.getElementById(id)
+const basket=byId('basket'),frame=document.querySelector('.frame')
+const qty=document.querySelector('.step output')
+const storageKey='aypapi.bags.v1'
+let chosen=0,amount=1,cart=[0,0,0]
+function restore(){
+ try{
+  const values=JSON.parse(localStorage.getItem(storageKey))
+  cart=flavors.map((_,i)=>Number.isSafeInteger(values?.[i])&&values[i]>0?Math.min(999,values[i]):0)
+ }catch{}
+}
+function display(){
+ byId('flavor').textContent=flavors[chosen][0]
+ frame.dataset.variant=chosen
+ qty.value=String(amount)
+ qty.previousElementSibling.disabled=amount===1
+ qty.nextElementSibling.disabled=amount===99
+ byId('add').setAttribute('aria-label','Add to cart, '+amount+' × '+flavors[chosen][0])
+}
+function choose(i){
+ chosen=(i+flavors.length)%flavors.length
+ amount=1;display()
+ dispatchEvent(new Event('flavorchange'))
+}
+byId('prev').onclick=()=>choose(chosen-1)
+byId('next').onclick=()=>choose(chosen+1)
+qty.previousElementSibling.onclick=()=>{amount=Math.max(1,amount-1);display()}
+qty.nextElementSibling.onclick=()=>{amount=Math.min(99,amount+1);display()}
+let swipe
+frame.addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&!e.target.closest('a,button')&&!document.querySelector('.shop').inert)
+  swipe=[e.clientX,e.clientY,e.pointerId]
+})
+frame.addEventListener('pointercancel',()=>swipe=null)
+window.addEventListener('pointerup',e=>{
+ if(!swipe||swipe[2]!==e.pointerId)return
+ const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1]
+ swipe=null
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)choose(chosen+(dx<0?1:-1))
+})
+frame.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)&&!document.querySelector('.shop').inert){
+  e.preventDefault();choose(chosen+(e.key==='ArrowRight'?1:-1))
+ }
+})
+function refresh(){
+ const total=cart.reduce((a,b)=>a+b,0)
+ byId('count').textContent=total
+ byId('summary').textContent=total?total+(total===1?' bag':' bags'):'Your cart is empty.'
+ byId('items').replaceChildren()
+ cart.forEach((n,i)=>{
+  if(!n)return
+  const row=document.createElement('div')
+  row.className='line'
+  const name=flavors[i][0]
+  row.innerHTML=`<span style="--swatch:${flavors[i][3]}">${name}</span><div class="step"><button aria-label="Decrease ${name}" data-d="-1">−</button><output>${n}</output><button aria-label="Increase ${name}" data-d="1" ${n>=999?'disabled':''}>+</button></div><button class="remove" aria-label="Remove ${name}" data-d="0">Remove</button>`
+  row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   const d=Number(b.dataset.d)
+   cart[i]=d?n+d:0
+   const label=b.getAttribute('aria-label')
+   save()
+   const replacement=byId('items').querySelector('[aria-label="'+label+'"]')
+   ;(replacement&&!replacement.disabled?replacement:byId('more')).focus()
+  })
+  byId('items').append(row)
+ })
+}
+function save(){
+ try{localStorage.setItem(storageKey,JSON.stringify(cart))}
+ catch{basket.querySelector('.note').textContent='Saved for this visit only. Checkout isn’t available yet.'}
+ refresh()
+}
+function add(i,n){
+ cart[i]=Math.min(999,cart[i]+n)
+ save();basket.showModal()
+}
+byId('add').onclick=()=>{add(chosen,amount);amount=1;display()}
+byId('cartOpen').onclick=()=>basket.showModal()
+byId('more').onclick=()=>basket.close()
+document.querySelectorAll('#lineup article').forEach((card,i)=>{
+ const b=document.createElement('button')
+ b.textContent='Add to cart'
+ b.setAttribute('aria-label','Add '+flavors[i][0]+' to cart')
+ b.onclick=()=>{choose(i);add(i,1)}
+ card.append(b)
+})
+addEventListener('storage',()=>{restore();refresh()})
+restore();refresh();display()
