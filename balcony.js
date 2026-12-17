@@ -101,8 +101,9 @@
   '<g id="apMark'+i+'"><text x="65" y="-78" transform="rotate(12)" fill="'+sun+'" font-family="Georgia,serif" font-weight="bold" font-size="100">'+(i?'!':'?')+'</text></g></g>'
  }
  const shout=path('M-272 43L-212 8L-271-70L-144-48L-174-97L-49-66L-2-162L15-67L145-96L133-50L254-83L224-14L279 32L168 54L184 101L59 78L-34 106L-94 68L-227 93L-205 46Z','#ed3020','stroke="#fff5ce" stroke-width="6" stroke-linejoin="round"')+logo('AY PAPI!',-187,-39,383,butter)
- const world='<g id="apStreet">'+backdrop+frame+woman+'<clipPath id="apWindow"><path d="M-143 339V224A143 118 0 0 1 143 224V339Z"/></clipPath><g clip-path="url(#apWindow)">'+drapes+'</g>'+use('apPot',-144,309,1.14)+use('apPot',145,314,.93)+railing+'</g>'
- screen.innerHTML=defs+world+neighbor(0)+neighbor(1)+'<g id="apShout">'+shout+'</g>'+many(26,i=>'<g id="apFly'+i+'">'+use('apPop',0,0)+'</g>')
+ const whisper=box(-123,-36,246,72,butter,36)+path('M68 32L113 57L95 27Z',butter)+'<text x="0" y="12" text-anchor="middle" fill="#2c1334" font-family="Georgia,serif" font-size="39" font-weight="bold" font-style="italic">Lucky her…</text>'
+ const world='<g id="apStreet">'+backdrop+frame+'<g id="apReveal">'+woman+'</g>'+'<clipPath id="apWindow"><path d="M-143 339V224A143 118 0 0 1 143 224V339Z"/></clipPath><g clip-path="url(#apWindow)">'+drapes+'</g>'+use('apPot',-144,309,1.14)+use('apPot',145,314,.93)+railing+'</g>'
+ screen.innerHTML=defs+world+neighbor(0)+neighbor(1)+'<g id="apShout">'+shout+'</g><g id="apWhisper">'+whisper+'</g>'+many(26,i=>'<g id="apFly'+i+'">'+use('apPop',0,0)+'</g>')
  const el=id=>document.getElementById('ap'+id)
  const move=(id,x,y,s=1,a=0)=>el(id).setAttribute('transform','translate('+x+' '+y+') rotate('+a+') scale('+s+')')
  const unit=x=>Math.min(1,Math.max(0,x))
@@ -113,11 +114,14 @@
   wide=Math.max(368,film.clientWidth*900/Math.max(1,film.clientHeight))
   screen.setAttribute('viewBox',[-wide/2,0,wide,900].join(' '))
  }
- const duration=8650
+ const duration=9310
  function draw(ms){
-  const t=ms/1000, rise=ease((t-2.95)/1.35), zoom=1+(Math.max(1.95,Math.min(wide/323,3.02))-1)*rise+.042*unit(t/8)
+  const t=(ms-Math.min(660,Math.max(0,(ms-2440)*.425)))/1000, rise=ease((t-3.12)/1.18), zoom=1+(Math.max(1.95,Math.min(wide/323,3.02))-1)*rise+.042*unit(t/8)
   const focus=450-209*rise
   move('Street',0,450-focus*zoom,zoom)
+  el('Reveal').style.opacity=ease((t-3.48)/.19)
+  const quip=pop((t-2.62)/.22)*(1-ease((t-3.39)/.22))
+  move('Whisper',Math.min(wide*.065,119),wide<740?542:510,Math.min(1.15,wide/445)*quip,4)
   const people=Math.min(wide/595,1.24)
   for(let i=0;i<2;i++){
    const d=i?-1:1,q=t-i*.18,glance=ease((q-1.04)/.28)-ease((q-1.82)/.38),look=ease((q-1.82)/.47),lift=pop((q-.98)/.34)
@@ -128,7 +132,7 @@
    move('Mark'+i,0,-8*lift,lift*(1-ease((q-2.5)/.32)))
    move('Curtain'+i,-121*ease((t-3.52)/.88),0)
   }
-  const yell=pop((t-.83)/.36)*(1-ease((t-2.65)/.32))
+  const yell=pop((t-.83)/.36)*(1-ease((t-2.4)/.25))
   move('Shout',0,500,Math.min(wide/634,1.19)*yell,-7+Math.sin(t*17)*yell*1.1)
   const toss=unit((t-4.56)/.73),chew=unit((t-5.29)/.62),bite=ease((t-5.03)/.14)-ease((t-5.32)/.095)
   const flick=ease((t-4.29)/.31)-ease((t-4.64)/.51)
@@ -142,6 +146,8 @@
   const exit=ease((t-8.06)/.59)
   film.style.opacity=1-exit
   film.style.setProperty('--elapsed',t*1000/duration)
+  if(t<7.2&&!ms)for(let i=0;i<26;i++)move('Fly'+i,0,0,0)
+  if(t<7.2)return
   for(let i=0;i<26;i++){
    const a=i*2.4, u=unit((t-7.22-(i%5)*.074)/.88),r=u*(.63+i%4*.1)
    const x=40*zoom*(1-u)+Math.cos(a)*r*wide
@@ -188,7 +194,7 @@
   try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{});effect(240,0)}catch{}
   if('speechSynthesis' in window)speechSynthesis.getVoices()
  }
- const cues=[[820,call],[1810,()=>effect(340,0)],[2030,()=>effect(510,0)],[4550,()=>effect(530,0)],[5290,()=>{for(let i=0;i<8;i++)effect(0,i*.038,true)}],[5680,()=>[392,494,587,784].forEach((hz,i)=>effect(hz,i*.09))],[7250,()=>{for(let i=0;i<11;i++)effect(200+i*46,i*.06)}]]
+ const cues=[[820,call],[1810,()=>effect(340,0)],[2030,()=>effect(510,0)],[5210,()=>effect(530,0)],[5950,()=>{for(let i=0;i<8;i++)effect(0,i*.038,true)}],[6340,()=>[392,494,587,784].forEach((hz,i)=>effect(hz,i*.09))],[7910,()=>{for(let i=0;i<11;i++)effect(200+i*46,i*.06)}]]
  let raf=0,stamp=0,elapsed=0,paused=false,returnTo
  function end(){
   cancelAnimationFrame(raf);silence()
@@ -237,5 +243,5 @@
  for(const b of document.querySelectorAll('.replay-film'))b.addEventListener('click',()=>begin(b.closest('#mobileLinks')?document.getElementById('openMenu'):b))
  let seen=false
  try{seen=!!sessionStorage.getItem('aypapi.balcony.1')}catch{}
- if(!location.hash&&!seen&&!reduced.matches&&scrollY<4)begin()
+ if(!location.hash&&!reduced.matches&&scrollY<4&&(!seen||new URLSearchParams(location.search).get('intro')==='1'))begin()
 })()
