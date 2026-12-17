@@ -27,8 +27,30 @@ const flavors=[
  ['Caramel Churro','Sweet','A caramel shell dusted with cinnamon sugar for an extra crackly bite.','#ffaebd'],
  ['Chile Limón','Spicy','Tangy lime up front with a slow, smoky chile kick.','#b9dd72']
 ]
+// Product media for each card: real packaging renders, the flat label, and a close-up kernel.
+const media=[['bag','Three-quarter view of the','bag'],['label','Front label of the','bag'],['kernel','Close-up of a','popcorn kernel']]
 document.querySelector('#lineup').innerHTML=flavors.map(([name,taste,desc,color],i)=>
- `<article style="background:${color}"><div class="art"><img src="papi.svg" loading="lazy" alt="" style="filter:hue-rotate(${[0,320,75][i]}deg)"></div><strong>${taste}</strong><h3>${name}</h3><p>${desc}</p></article>`).join('')
+ `<article style="background:${color}"><div class="gallery" role="group" aria-roledescription="carousel" aria-label="${name} product photos"><div class="slides" tabindex="0">`+
+ media.map(([file,lead,noun],n)=>`<img src="media/f${i}-${file}.webp" width="900" height="1100" ${n?'loading="lazy" ':''}alt="${lead} ${name} ${noun}" role="group" aria-label="${n+1} of ${media.length}">`).join('')+
+ `</div><button class="g-prev" aria-label="Previous image" hidden>‹</button><button class="g-next" aria-label="Next image">›</button><div class="dots">`+
+ media.map((_,n)=>`<button aria-label="Show image ${n+1}"${n?'':' aria-current="true"'}></button>`).join('')+
+ `</div></div><strong>${taste}</strong><h3>${name}</h3><p>${desc}</p></article>`).join('')
+document.querySelectorAll('.gallery').forEach(g=>{
+ const slides=g.querySelector('.slides'),dots=[...g.querySelectorAll('.dots button')],prev=g.querySelector('.g-prev'),next=g.querySelector('.g-next')
+ const go=n=>slides.scrollTo({left:n*slides.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ const now=()=>Math.round(slides.scrollLeft/slides.clientWidth)
+ slides.addEventListener('scroll',()=>{
+  const n=now()
+  dots.forEach((d,j)=>j===n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))
+  prev.hidden=n===0;next.hidden=n===dots.length-1
+ },{passive:true})
+ prev.onclick=()=>go(now()-1);next.onclick=()=>go(now()+1)
+ dots.forEach((d,j)=>d.onclick=()=>go(j))
+ slides.onkeydown=e=>{
+  if(e.key==='ArrowRight'){e.preventDefault();go(Math.min(dots.length-1,now()+1))}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(Math.max(0,now()-1))}
+ }
+})
 const dialog=document.querySelector('dialog'), panel=document.querySelector('#body')
 function show(title,copy,options){
  panel.innerHTML='<h3 id="question">'+title+'</h3><p>'+copy+'</p>'

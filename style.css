@@ -25,8 +25,18 @@ h2,h3{font-family:"Arial Black",Impact,Arial,sans-serif;font-weight:1000;letter-
 h3{font-size:clamp(1.8rem,2.4vw,2.7rem);margin:14px 0}
 #lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1250px;margin:42px auto 0}
 article,dialog{border:3px solid var(--ink);border-radius:28px;color:var(--ink);padding:26px;box-shadow:5px 6px var(--ink)}
-.art{overflow:hidden;height:clamp(150px,17vw,255px);margin-bottom:26px;border-bottom:3px solid}
-.art img{width:100%;height:140%;object-fit:contain;object-position:top}
+.gallery{position:relative;margin-bottom:22px;border-bottom:3px solid}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:14px}
+.slides::-webkit-scrollbar{display:none}
+.slides:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.slides img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:900/1100;max-height:clamp(260px,30vw,420px);object-fit:contain;scroll-snap-align:center;user-select:none}
+.gallery .g-prev,.gallery .g-next{position:absolute;top:calc(50% - 26px);margin:0;padding:0;width:44px;height:44px;font-size:1.6rem;background:var(--cream);box-shadow:2px 3px var(--ink)}
+.gallery .g-prev{left:2px}.gallery .g-next{right:2px}
+.gallery .g-prev[hidden],.gallery .g-next[hidden]{display:none}
+.dots{display:flex;justify-content:center;gap:4px;margin:2px 0 10px}
+.gallery .dots button{margin:0;padding:0;width:24px;height:24px;border:0;background:none;box-shadow:none;border-radius:50%;position:relative}
+.gallery .dots button:before{content:'';position:absolute;inset:7px;border:2px solid var(--ink);border-radius:50%}
+.gallery .dots button[aria-current]:before{background:var(--ink)}
 strong{font-size:.9rem;text-transform:uppercase;letter-spacing:.1em}
 article p{font-weight:500;margin:0}
 #about p{max-width:610px;margin:28px auto;font-size:1.25rem}
@@ -45,7 +55,6 @@ header button{font-size:.9rem;padding:11px 14px}
 .hero img{width:min(96%,430px);margin-top:35px}
 .hero p{margin:0 auto 20px}
 #lineup{grid-template-columns:1fr;max-width:430px}
-.art{height:210px}
 .wave{height:7vw}
 }
 @media(max-width:480px){nav a:first-child{display:none}.logo{width:89px}}
