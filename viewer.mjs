@@ -1,3 +1,4 @@
+import {floatingBag,galleries} from "./spin.mjs"
 import {fly} from './flight.mjs'
 import * as T from './three.module.js'
 const canvas=document.querySelector('.studio canvas')
@@ -174,7 +175,7 @@ async function init(){
   const old=touches.size===2?distance():0
   touches.set(e.pointerId,next)
   if(old)zoom(distance()/old)
-  else spin((next.x-last.x)*.011,(next.y-last.y)*.011)
+  else spin(0,(next.y-last.y)*.011)
  }
  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>touches.delete(e.pointerId)
  canvas.onkeydown=e=>{
@@ -186,5 +187,8 @@ async function init(){
  new ResizeObserver(resize).observe(canvas.parentElement);requestAnimationFrame(()=>fly({T,pouch,gold,small,big,corn,rand,maps}))
  document.querySelector('.studio img').hidden=true
  canvas.hidden=false
+ const resetSpin=floatingBag(canvas,pivot,render)
+ canvas.addEventListener("keydown",e=>{if(e.key==="Home")resetSpin()})
+ try{galleries(T,pouch,maps,scene)}catch(error){console.warn("Using static gallery",error)}
 }
 init().catch(e=>console.warn('3D preview unavailable',e))

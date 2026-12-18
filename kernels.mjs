@@ -18,17 +18,18 @@ export function refill(batch,height){
    y:height+.45,vx:(r()-.5)*.45,vz:0,vy:-2,spin:r()*9})
  })
 }
-export function toss(batch,side){
+export function toss(batch,side,scatter=false){
  const r=batch.random
  const inside=batch.pieces.filter(p=>p.phase==='in'&&p.y<2.25).sort((a,b)=>b.y-a.y)
- for(const [i,p] of inside.slice(0,16).entries()){
+ for(const [i,p] of inside.slice(0,scatter?32:16).entries()){
   p.phase='launch'
   p.vy=Math.sqrt(2*16*Math.max(0,1.36-p.y))+3+r()*2
-  p.vx=side*(1+r()*2);p.vz=r()*1.2;p.spin=(r()-.5)*20
+  p.vx=(scatter?(r()<.5?-1:1):side)*(1+r()*2);p.vz=r()*1.2;p.spin=(r()-.5)*20
  }
 }
-export function advance(batch,tilt=0,ax=0,ay=0,dx=0,dy=0){
- const c=Math.cos(tilt),s=Math.sin(tilt)
+export function advance(batch,tilt=0,ax=0,ay=0,dx=0,dy=0,gravity=0){
+ const c=Math.cos(tilt-gravity),s=Math.sin(tilt-gravity)
+ const rx=Math.cos(tilt),ry=Math.sin(tilt)
  const list=[]
  for(const p of batch.pieces){
   if(p.phase==='gone')continue
@@ -39,8 +40,8 @@ export function advance(batch,tilt=0,ax=0,ay=0,dx=0,dy=0){
   }
   p.angle+=p.spin*dt
   if(p.phase==='out'){
-   p.vy-=16*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt
-   if(p.y< -9)p.phase='gone'
+   p.vx+=16*Math.sin(gravity)*dt;p.vy-=16*Math.cos(gravity)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt
+   if(Math.abs(p.y)>9||Math.abs(p.x)>12||p.z>10)p.phase='gone'
    continue
   }
   p.ox=p.x;p.oy=p.y;p.oz=p.z
@@ -55,8 +56,8 @@ export function advance(batch,tilt=0,ax=0,ay=0,dx=0,dy=0){
   if((p.phase==='launch'&&p.y>1.41)||(p.y>1.32&&(c<-.08||Math.hypot(p.x/.95,p.z/.82)>1))){
    p.phase='out'
    const x=p.x,vx=p.vx
-   p.x=c*x-s*p.y;p.y=s*x+c*p.y
-   p.vx=c*vx-s*p.vy+dx;p.vy=s*vx+c*p.vy+dy
+   p.x=rx*x-ry*p.y;p.y=ry*x+rx*p.y
+   p.vx=rx*vx-ry*p.vy+dx;p.vy=ry*vx+rx*p.vy+dy
    continue
   }
   if(p.phase==='launch'){

@@ -641,3 +641,12 @@ h1,h2,h3,.eyebrow,button,nav a{font-stretch:88%}
 h1,h2,h3{font-variation-settings:"opsz" 96;letter-spacing:-.015em}
 body{font-variation-settings:"opsz" 14}
 em,i,.tag{font-family:var(--serif);font-variation-settings:"SOFT" 50,"WONK" 1}
+
+.frame #sensors{padding:7px 12px;background:var(--cream);border:1.5px solid currentColor;color:var(--ink);font:inherit;border-radius:30px;box-shadow:none}
+.frame #sensors[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.playtools:has(#sensors:not([hidden])) #gesture{display:none}
+#refill:not([hidden])~#sensors{margin-left:8px}
+.slides{position:relative}
+.slides>canvas{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:calc(100% - 10px);width:auto;max-width:78%;object-fit:contain;cursor:grab;touch-action:pan-y pinch-zoom;filter:drop-shadow(0 15px 12px #49180c22);z-index:1}
+.slides>canvas:active{cursor:grabbing}
+.gallery .g-prev,.gallery .g-next{z-index:2}
